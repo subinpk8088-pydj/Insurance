@@ -1,0 +1,390 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Insurance Company</title>
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+   
+</head>
+<style>
+    .page-body {
+        
+        color: #ffffff;
+        font-family: 'Arial', sans-serif;
+        margin: 0;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        
+    }
+    
+    .login-wrapper {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        width: 100%;
+    }
+    
+    .login-card {
+        background-color: #1e1e2f;
+        border-radius: 15px;
+        padding: 2rem;
+        width: 350px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        text-align: center;
+    }
+    
+    .login-title {
+        color: #ffffff;
+        font-size: 1.8rem;
+        font-weight: bold;
+        margin-bottom: 1.5rem;
+    }
+    
+    .login-label {
+        display: block;
+        text-align: left;
+        color: #b3b3b3;
+        margin-bottom: 0.5rem;
+        font-size: 0.9rem;
+    }
+    
+    .login-input {
+        width: 100%;
+        background-color: #2b2b3d;
+        border: 1px solid #44475a;
+        color: #ffffff;
+        border-radius: 8px;
+        padding: 0.8rem;
+        margin-bottom: 1.5rem;
+        font-size: 0.95rem;
+    }
+    
+    .login-input:focus {
+        background-color: #2b2b3d;
+        border: 1px solid #62dafc;
+        color: #ffffff;
+        outline: none;
+        box-shadow: none;
+    }
+    
+    .login-checkbox-label {
+        color: #b3b3b3;
+        margin-left: 0.5rem;
+        font-size: 0.85rem;
+        display: inline-block;
+        margin-bottom: 1rem;
+    }
+    
+    .login-checkbox {
+        vertical-align: middle;
+    }
+    
+    .login-button {
+        background-color: #62dafc;
+        border: none;
+        color: #121212;
+        font-weight: bold;
+        padding: 0.8rem;
+        border-radius: 8px;
+        font-size: 1rem;
+        transition: background-color 0.3s ease;
+        width: 100%;
+        cursor: pointer;
+    }
+    
+    .login-button:hover {
+        background-color: #55bce4;
+        color: #ffffff;
+    }
+    
+    .login-link {
+        color: #62dafc;
+        text-decoration: none;
+        font-size: 0.9rem;
+    }
+    
+    .login-link:hover {
+        color: #55bce4;
+        text-decoration: underline;
+    }
+    
+    .login-footer {
+        margin-top: 1rem;
+        font-size: 0.85rem;
+        color: #b3b3b3;
+    }
+    
+  
+    /* Updated Navbar Styling */
+    .navbar {
+        background: linear-gradient(135deg, #1e3a5f, #162447); /* Same gradient as the body */
+        transition: background-color 0.3s ease-in-out;
+    }
+
+    .navbar:hover {
+        background: linear-gradient(135deg, #162447, #1e3a5f); /* Slightly different gradient on hover */
+    }
+
+    .navbar-nav .nav-link {
+        color: #ffffff !important;
+        font-weight: 500;
+        transition: color 0.3s ease, transform 0.2s ease;
+    }
+
+    .navbar-nav .nav-link:hover {
+        color: #f39c12 !important; /* Gold color on hover */
+        transform: scale(1.1); /* Slight enlarge effect on hover */
+        text-decoration: none; /* Remove underline */
+    }
+
+    .navbar-toggler-icon {
+        background-color: #ffffff;
+    }
+
+    /* Animated Navbar Brand */
+    .navbar-brand {
+        font-size: 1.8em;
+        font-weight: bold;
+        color: #ffffff;
+        transition: transform 0.3s ease, color 0.3s ease;
+    }
+
+    .navbar-brand:hover {
+        transform: scale(1.1);
+        color: #f39c12 !important; /* Gold color on hover */
+    }
+
+    /* Footer Styling */
+    footer {
+        background-color: #2c3e50;
+        color: white;
+        transition: background-color 0.3s ease-in-out;
+    }
+
+    footer:hover {
+        background-color: #34495e;
+    }
+
+    /* Social Media Icon Hover Effects */
+    .fab {
+        transition: transform 0.3s ease, color 0.3s ease;
+    }
+
+    .fab:hover {
+        transform: scale(1.2);
+        color: #f39c12; /* Gold on hover */
+    }
+    
+</style>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" href="{% url 'home' %}">InsuranceCo</a>
+            <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ml-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'login' %}">Sign In</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+    <br><br><br>
+    <div class="page-body">
+        <div class="login-wrapper">
+            <div class="login-card">
+                <h2 class="login-title">Login</h2>
+                {% if messages %}
+                <div>
+                    {% for message in messages %}
+                        <div class="error-message">
+                            <i class="fas fa-exclamation-circle"></i>
+                            <span>{{ message }}</span>
+                            <button class="close-btn" onclick="this.parentElement.style.display='none';">
+                                &times;
+                            </button>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+                <form method="POST" action="{% url 'login' %}">
+                   
+                    {% csrf_token %}
+                    <label for="username" class="login-label">Username</label>
+                    <input type="text" name="username" id="username" class="login-input" placeholder="Enter Username" required>
+                    
+                    <label for="password" class="login-label">Password</label>
+                    <input type="password" name="password" id="password" class="login-input" placeholder="Enter Password" required>
+                    
+                    <div>
+                        <input type="checkbox" class="login-checkbox" id="remember">
+                        <label class="login-checkbox-label" for="remember">Remember Me</label>
+                    </div>
+                    
+                    <button type="submit" class="login-button">Login</button>
+                </form>
+                <div class="login-footer">
+                    <a href="#" class="login-link">Forgot password?</a><br>
+                    Don't have an account? <a href="#" class="login-link">Sign up</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+        </div>
+    </div>
+    
+    
+    <br><br><br><br>
+    <footer class="bg-dark text-white pt-5 pb-3">
+        <div class="container">
+            <div class="row">
+                <!-- About Us Section -->
+                <div class="col-md-3">
+                    <h5>About Us</h5>
+                    <p>We are a leading insurance company offering a wide range of policies and services to meet your needs.</p>
+                    <p><a href="#" class="text-white">Learn More</a></p>
+                </div>
+                
+                <!-- Services Section -->
+                <div class="col-md-3">
+                    <h5>Our Services</h5>
+                    <ul class="list-unstyled">
+                        <li><a href="#" class="text-white">Life Insurance</a></li>
+                        <li><a href="#" class="text-white">Health Insurance</a></li>
+                        <li><a href="#" class="text-white">Auto Insurance</a></li>
+                        <li><a href="#" class="text-white">Home Insurance</a></li>
+                    </ul>
+                </div>
+                
+                <!-- Contact Section -->
+                <div class="col-md-3">
+                    <h5>Contact Us</h5>
+                    <ul class="list-unstyled">
+                        <li><a href="mailto:info@yourcompany.com" class="text-white">Email: info@yourcompany.com</a></li>
+                        <li><a href="tel:+1234567890" class="text-white">Phone: +1 234 567 890</a></li>
+                        <li><a href="#" class="text-white">123 Insurance Street, City, Country</a></li>
+                    </ul>
+                </div>
+    
+                <!-- Social Media Section -->
+                <div class="col-md-3">
+                    <h5>Follow Us</h5>
+                    <ul class="list-unstyled d-flex">
+                        <li class="mr-3">
+                            <a href="#" class="text-white">
+                                <i class="fab fa-facebook-f fa-lg"></i>
+                            </a>
+                        </li>
+                        <li class="mr-3">
+                            <a href="#" class="text-white">
+                                <i class="fab fa-twitter fa-lg"></i>
+                            </a>
+                        </li>
+                        <li class="mr-3">
+                            <a href="#" class="text-white">
+                                <i class="fab fa-linkedin-in fa-lg"></i>
+                            </a>
+                        </li>
+                        <li class="mr-3">
+                            <a href="#" class="text-white">
+                                <i class="fab fa-instagram fa-lg"></i>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            <!-- Footer Bottom Section -->
+            <div class="row mt-4">
+                <div class="col text-center">
+                    <p>&copy; 2024 Your Insurance Company. All Rights Reserved.</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+    <style>
+     
+        .navbar-toggler-icon {
+            background-color: #ffffff;
+        }
+
+        .error-message {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+            padding: 10px;
+            margin-bottom: 15px;
+            border-radius: 5px;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .error-message i {
+            margin-right: 10px;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            color: #721c24;
+            font-size: 18px;
+            cursor: pointer;
+            padding: 0;
+        }
+
+        .close-btn:hover {
+            color: #f5c6cb;
+        }
+        /* Animated Navbar Brand */
+        .navbar-brand {
+            font-size: 1.8em;
+            font-weight: bold;
+            color: #ffffff;
+            transition: transform 0.3s ease, color 0.3s ease;
+        }
+
+        .navbar-brand:hover {
+            transform: scale(1.1);
+            color: #f39c12 !important; /* Gold color on hover */
+        }
+
+        /* Footer Styling */
+        footer {
+            background-color: #2c3e50;
+            color: white;
+            transition: background-color 0.3s ease-in-out;
+        }
+
+        footer:hover {
+            background-color: #34495e;
+        }
+
+        /* Social Media Icon Hover Effects */
+        .fab {
+            transition: transform 0.3s ease, color 0.3s ease;
+        }
+
+        .fab:hover {
+            transform: scale(1.2);
+            color: #f39c12; /* Gold on hover */
+        }
+
+    </style>
+    <!-- Include Font Awesome for social media icons -->
+    <script src="https://kit.fontawesome.com/a076d05399.js"></script>
+    <!-- Font Awesome CDN -->
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+
+    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.5.2/dist/umd/popper.min.js"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+</body>
+</html>

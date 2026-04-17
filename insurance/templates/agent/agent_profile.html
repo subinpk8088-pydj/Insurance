@@ -1,0 +1,223 @@
+{% extends 'agent/agentbase.html' %} 
+{% block title %}Admin - Manage Campaign{% endblock %} 
+{% block content %}
+<br><br><br><br>
+<!-- Main Content -->
+<div class="profile-container mt-5 text-center">
+    <div class="mb-4 campaign-heading-container">
+        <h2 class="campaign-title campaign-details-title">
+            Profile Details
+        </h2>
+        <div class="message-container" id="messages">
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert {% if message.tags %}alert-{{ message.tags }}{% else %}alert-info{% endif %} alert-dismissible slide-in d-flex align-items-center" role="alert">
+                        <i class="alert-icon {% if message.tags == 'success' %}fas fa-check-circle text-success{% elif message.tags == 'error' %}fas fa-exclamation-circle text-danger{% else %}fas fa-info-circle text-info{% endif %}"></i>
+                        <span class="flex-grow-1">{{ message }}</span>
+                        <button type="button" class="btn-close ms-2" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Profile Card -->
+    <div class="card profile-card mx-auto shadow-lg" style="max-width: 900px;">
+      
+        {% if agent %}
+                <div class="profile-header text-center">
+                    {% if agent.profile_photo %}
+                        <img src="{{ agent.profile_photo.url }}" alt="Profile Photo" 
+                             class="img-fluid rounded-circle" 
+                             style="width: 100px; height: 100px; object-fit: cover;">
+                    {% else %}
+                        <div class="profile-img rounded-circle d-flex justify-content-center align-items-center" 
+                             style="height: 50px; width: 50px; background-color: #e9ecef; color: #6c757d; font-style: italic;">
+                            No photo available
+                        </div>
+                    {% endif %}
+            <div class="card-header text-center d-flex justify-content-center align-items-center">
+                <!-- Profile Image -->
+               
+                <h3 class="card-title text-dark mt-3">{{ agent.first_name }}</h3>
+              
+            </div>
+
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover table-bordered text-center">
+                        <thead class="table-header">
+                            <tr>
+                                <!-- <th><i class="fas fa-user"></i> Field</th> -->
+                                <!-- <th><i class="fas fa-info-circle"></i> Details</th> -->
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><i class="fas fa-envelope"></i> Email</td>
+                                <td>{{ agent.email }}</td>
+                            </tr>
+                            <tr>
+                                <td><i class="fas fa-birthday-cake"></i> Date of Birth</td>
+                                <td>{{ agent.dob }}</td>
+                            </tr>
+                            <tr>
+                                <td><i class="fas fa-map-marker-alt"></i> Address</td>
+                                <td>{{ agent.address }}</td>
+                            </tr>
+                            <tr>
+                                <td><i class="fas fa-calendar-alt"></i> Joining Date</td>
+                                <td>{{ agent.joining_date }}</td>
+                            </tr>
+                            <tr>
+                                <td><i class="fas fa-dollar-sign"></i> Salary</td>
+                                <td>${{ agent.salary }}</td>
+                            </tr>
+                            <tr>
+                                <td><i class="fas fa-map-pin"></i> Location</td>
+                                <td>{{ agent.location }}</td>
+                            </tr>
+                            <tr>
+                                <td><i class="fas fa-phone"></i> Phone Number</td>
+                                <td>{{ agent.phone_number }}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <!-- Add this section right after the profile details table -->
+
+
+                </div>
+            </div>
+        {% else %}
+            <p class="text-center no-profile-message">{{ message }}</p>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Styling -->
+<style>
+    .profile-container {
+        width: 90%; 
+        margin: 0 auto;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+
+    /* Profile Card */
+    .profile-card {
+        background: linear-gradient(to right, #ffffff, #f8f9fa);
+        border-radius: 12px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+    }
+
+    .card-header {
+        background: linear-gradient(to right, #007bff, #00c6ff);
+        color: #fff;
+        padding: 40px 0;
+        border-radius: 12px 12px 0 0;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center; /* Centers the content inside the header */
+    }
+
+    .profile-image {
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        border: 4px solid #fff;
+        background-color: #f8f9fa;
+    }
+
+    .card-title {
+        font-size: 1.8rem;
+        font-weight: bold;
+        font-family: 'Georgia', serif;
+        text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.2);
+    }
+
+    .btn-primary {
+        background-color: #007bff;
+        border-color: #0056b3;
+    }
+
+    .btn-primary:hover {
+        background-color: #0056b3;
+        border-color: #003f7f;
+    }
+
+    /* Table */
+    .table-header th {
+        background: linear-gradient(to right, #f8f9fa, #e8ecef);
+        color: #007bff;
+        font-weight: bold;
+        font-size: 1.1rem;
+    }
+
+    .table-striped tbody tr:nth-of-type(odd) {
+        background-color: #f9f9f9;
+    }
+
+    .table-striped tbody tr:nth-of-type(even) {
+        background-color: #f1f1f1;
+    }
+
+    .table-hover tbody tr:hover {
+        background-color: #e3f2fd;
+    }
+
+    .table td, .table th {
+        vertical-align: middle;
+        font-size: 1rem;
+        padding: 15px;
+    }
+
+    /* No profile message */
+    .no-profile-message {
+        font-size: 1.2rem;
+        font-weight: 500;
+        color: #666;
+    }
+
+    /* Styling for the Heading */
+    .campaign-heading-container {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 60px; /* Reduced height */
+        border-radius: 10px;
+        margin-bottom: 10px; /* Reduced margin */
+        padding: 12px; /* Reduced padding */
+    }
+
+    .campaign-details-title {
+        font-size: 1.5rem; /* Specific for h2 */
+        font-weight: bold;
+        text-align: center;
+        color: #007bff; /* Primary color */
+        text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.2),
+                     -1px -1px 2px rgba(255, 255, 255, 0.4);
+        background: linear-gradient(135deg, #007bff, #62b6ff);
+        background-clip: text;
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        padding: 5px 15px;
+        border-radius: 8px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15),
+                    0 -4px 8px rgba(255, 255, 255, 0.2);
+        animation: float-small 3s ease-in-out infinite;
+    }
+
+    /* Keyframes for subtle floating animation */
+    @keyframes float-small {
+        0%, 100% {
+            transform: translateY(0); /* Resting position */
+        }
+        50% {
+            transform: translateY(-5px); /* Slight upward movement */
+        }
+    }
+</style>
+
+{% endblock %}

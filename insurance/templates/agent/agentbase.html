@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Agent Dashboard{% endblock %}</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            display: flex;
+            height: 100vh;
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #ffffff, #ffffff);
+
+            overflow: hidden;
+            transition: margin-left 0.3s ease;
+        }
+        
+        /* Toggle button styling */
+        .sidebar-toggler {
+            cursor: pointer;
+            font-size: 20px;
+            color: #ffffff;
+            background: linear-gradient(135deg, #1e3a5f, #162447); /* Matches the sidebar and body gradient */
+            padding: 10px 15px;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .sidebar-toggler:hover {
+            background: #34495e; /* Subtle hover effect */
+            color: #ecf0f1;
+            transform: scale(1.1);
+        }
+
+        .sidebar {
+            width: 250px;
+            background: linear-gradient(135deg, #1e3a5f, #162447); /* Matches the body gradient */
+            color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            padding: 20px 15px;
+            transition: width 0.3s ease;
+            z-index: 10;
+        }
+
+        .sidebar.collapsed {
+            width: 0;
+            padding: 0;
+            overflow: hidden;
+        }
+
+        .sidebar.open {
+            display: block;
+            left: 0; /* Bring the sidebar into view */
+        }
+
+        .sidebar-logo {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .sidebar-logo img {
+            height: 40px;
+        }
+
+        .sidebar-content ul {
+            list-style: none;
+        }
+
+        .sidebar-content .nav-item {
+            margin: 15px 0;
+        }
+
+        .sidebar-content .nav-item a {
+            text-decoration: none;
+            color: #ecf0f1;
+            display: flex;
+            align-items: center;
+            padding: 10px 15px;
+            border-radius: 8px;
+            transition: background-color 0.3s ease;
+        }
+
+        .sidebar-content .nav-item a:hover {
+            background-color: #34495e;
+        }
+
+        .sidebar-content .nav-item a i {
+            margin-right: 10px;
+        }
+
+        .main-panel {
+            flex: 1;
+            margin-left: 250px;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+            transition: margin-left 0.3s ease;
+        }
+
+        .collapsed .main-panel {
+            margin-left: 0;
+        }
+
+        /* Navbar styling */
+        .navbar-header {
+            background: linear-gradient(135deg, #1e3a5f, #162447); /* Matches the sidebar and body gradient */
+            color: #ffffff;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 20px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+        }
+
+        .nav-search .input-group {
+            display: flex;
+            align-items: center;
+        }
+
+        .nav-search input {
+            border: 1px solid #dcdde1;
+            padding: 5px 10px;
+            border-radius: 4px;
+            outline: none;
+            transition: border-color 0.3s ease;
+        }
+
+        .nav-search input:focus {
+            border-color: #3498db;
+        }
+
+        .topbar-nav {
+            display: flex;
+            align-items: center;
+        }
+
+        .topbar-icon {
+            position: relative;
+            margin-left: 20px;
+        }
+
+        .topbar-icon i {
+            font-size: 1.2rem;
+            color: #7f8c8d;
+        }
+
+        .topbar-icon .notification {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: #e74c3c;
+            color: #ffffff;
+            font-size: 0.75rem;
+            border-radius: 50%;
+            padding: 2px 6px;
+        }
+
+        .user-profile-dropdown {
+            background-color: #ffffff;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            position: absolute;
+            top: 40px;
+            right: 0;
+            display: none;
+            z-index: 10;
+        }
+
+        .topbar-icon:hover .user-profile-dropdown {
+            display: block;
+        }
+
+        .dropdown-item {
+            padding: 10px 20px;
+            text-decoration: none;
+            color: #2c3e50;
+            display: block;
+        }
+
+        .dropdown-item:hover {
+            background-color: #f4f4f4;
+        }
+
+        /* Adjustments for toggling sidebar */
+        .sidebar-toggler {
+            cursor: pointer;
+            font-size: 15px;
+            color: #f40606;
+            display: block;
+        }
+
+        .sidebar-close {
+            cursor: pointer;
+            font-size: 20px;
+            color: #ecf0f1;
+            display: block;
+        }
+
+        /* Responsive Styling */
+        @media screen and (max-width: 768px) {
+            .sidebar {
+                display: none; /* Hide sidebar by default on mobile */
+                width: 100%;
+                position: absolute; /* Position sidebar absolutely so it doesn't take space */
+                top: 0;
+                left: -250px; /* Initially offscreen */
+                height: 100%;
+            }
+
+            .sidebar.open {
+                display: block; /* Show sidebar when it has 'open' class */
+                left: 0; /* Bring the sidebar into view */
+            }
+
+            .sidebar-toggler {
+                display: block;
+                position: absolute;
+                top: 10px;
+                left: 20px;
+                z-index: 20; /* Ensure toggle button is always on top */
+            }
+
+            .main-panel {
+                margin-left: 0;
+            }
+
+            /* Ensure the top bar is visible on mobile */
+            .topbar-nav {
+                display: flex; /* Make the top bar items visible */
+                align-items: center;
+            }
+
+            .nav-search input {
+                width: 100%;
+            }
+        }
+
+       
+    </style>
+</head>
+
+<body>
+    <div class="sidebar">
+        <div class="sidebar-logo">
+            <img src="data:image/png;base64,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" alt="security-checked">
+        </div>
+        <div class="sidebar-content">
+            <ul>
+                <li class="nav-item">
+                    <a href="{% url 'dashboard' %}">
+                        <i class="fas fa-home" style="color: #007bff;"></i> Dashboard
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{% url 'new_client' %}">
+                        <i class="fas fa-user-plus" style="color: #28a745;"></i> Add New Client
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{% url 'view_clients' %}">
+                        <i class="fas fa-users" style="color: #17a2b8;"></i> View Clients
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{% url 'agent_campaigns' %}">
+                        <i class="fas fa-bullhorn" style="color: #ffc107;"></i> Campaigns
+                    </a>
+                </li>
+                <!-- <li class="nav-item">
+                    <a href="{% url 'view_agent_profile' agent.id %}">
+                        <i class="fas fa-user" style="color: #56ef0f;"></i> Agents Profile
+                    </a>
+                </li> -->
+                <li class="nav-item">
+                    <a class="dropdown-item" id="passwordChangeLink" href="#">
+                        <i class="fas fa-key" style="color: #ce27ce;"></i> Change Password
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{% url 'home' %}">
+                        <i class="fas fa-sign-out-alt" style="color: #e74c3c;"></i> Logout
+                    </a>
+                </li>
+                
+                
+                
+                
+            </ul>
+        </div>
+        <!-- <i class="fa fa-times sidebar-close" onclick="toggleSidebar()"></i> -->
+    </div>
+
+    <div class="main-panel">
+        <!-- Navbar -->
+       <nav class="navbar-header">
+        <div class="nav-toggle">
+            <button class="sidebar-toggler" onclick="toggleSidebar()">
+                <i class="fa fa-bars"></i>
+            </button>
+        </div>
+        
+    <ul class="topbar-nav">
+        <li class="topbar-icon position-relative">
+            <i class="fa fa-bell" style="cursor: pointer;"></i>
+            <span class="notification badge bg-danger rounded-circle position-absolute" style="top: -5px; right: -5px;">4</span>
+        
+            <!-- Dropdown Notification Menu -->
+            <ul class="notification-dropdown list-unstyled bg-light p-3 shadow rounded" style="display: none; position: absolute; top: 100%; right: 0; width: 250px; z-index: 10;">
+                <li class="mb-2 text-dark"><i class="fa fa-info-circle text-primary me-2"></i> <b>Renewal</b></li>
+             
+                <li class="mb-2 text-dark"><i class="fa fa-check-circle text-warning me-2"></i> <b>Approval</b></li>
+                <li class="mb-2 text-dark"><i class="fa fa-bell text-danger me-2"></i> <b >Reminder</b></li>
+            </ul>
+        </li>
+        <li class="topbar-icon dropdown">
+            <!-- User Icon -->
+            <a href="#" class="nav-link dropdown-toggle profile-icon" id="userProfileDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                <i class="fas fa-user-circle"></i>
+            </a>
+            <!-- Dropdown Menu -->
+            <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userProfileDropdown">
+                <li>
+                    <a href="{% url 'view_agent_profile' agent.id %}" class="dropdown-item text-dark" >
+                        <i class="fas fa-user-circle me-2" style="color: #56ef0f;"></i> View Profile
+                    </a>
+                </li>
+                <li>
+                    <a href="{% url 'home' %}" class="dropdown-item text-dark">
+                        <i class="fas fa-sign-out-alt me-2 " style="color: #e74c3c;"></i> Log Out
+                    </a>
+                </li>
+            </ul>
+        </li>
+    </ul>
+</nav>
+<script>
+    const bellIcon = document.querySelector('.topbar-icon');
+    const dropdown = bellIcon.querySelector('.notification-dropdown');
+
+    bellIcon.addEventListener('click', function () {
+        dropdown.style.display = dropdown.style.display === 'none' || dropdown.style.display === '' ? 'block' : 'none';
+    });
+
+    // Close the dropdown when clicking outside
+    document.addEventListener('click', function (event) {
+        if (!bellIcon.contains(event.target)) {
+            dropdown.style.display = 'none';
+        }
+    });
+</script>
+<style>
+    /* Hide the sidebar toggler button on screens wider than 1000px */
+    @media (min-width: 1000px) {
+        .nav-toggle button {
+            display: none; /* Hide the button */
+        }
+    }
+
+    /* Ensure the toggler is visible on screens between 776px and 1000px */
+    @media (min-width: 776px) and (max-width: 1000px) {
+        .nav-toggle button {
+            display: none; /* Hide the button */
+        }
+    }
+
+    /* Ensure the toggler is visible on smaller screens below 776px */
+    @media (max-width: 775px) {
+        .nav-toggle button {
+            display: block; /* Show the button */
+        }
+    }
+</style>
+
+
+
+
+        <!-- Page Content -->
+        <div class="content-wrapper">
+            {% block content %}
+            <!-- Content will be injected here -->
+             
+            {% endblock %}
+        </div>
+        <style>
+            /* Styling the title container */
+            .animated-heading {
+                font-family: 'Arial', sans-serif;
+                font-size: 2.5rem;
+                font-weight: bold;
+                text-align: center;
+                color: #007bff;
+                text-shadow: 2px 2px 5px rgba(0, 0, 0, 0.2),
+                             -2px -2px 5px rgba(255, 255, 255, 0.5);
+                background: linear-gradient(135deg, #007bff, #00c6ff);
+                background-clip: text;
+                -webkit-background-clip: text;
+                -webkit-text-fill-color: transparent;
+                margin-bottom: 2rem;
+                padding: 10px;
+                animation: float-pulse 3s infinite ease-in-out; /* Floating & Pulsing Animation */
+            }
+        
+            /* Animation for floating and pulsing effect */
+            @keyframes float-pulse {
+                0%, 100% {
+                    transform: translateY(0);
+                    text-shadow: 2px 2px 5px rgba(0, 0, 0, 0.2),
+                                 -2px -2px 5px rgba(255, 255, 255, 0.5);
+                }
+                50% {
+                    transform: translateY(-8px);
+                    text-shadow: 4px 4px 10px rgba(0, 0, 0, 0.4),
+                                 -4px -4px 10px rgba(255, 255, 255, 0.8);
+                }
+            }
+        </style>
+        <style>
+
+            /* Style for the message container */
+            .message-container {
+               position: fixed;
+               top: 20px;
+               left: 20px;
+               z-index: 1050; /* Ensure it stays on top */
+               max-width: 300px;
+           }
+       
+           /* Animation for sliding in */
+           .slide-in {
+               animation: slideIn 0.5s ease-out forwards;
+           }
+       
+           /* Keyframes for slide-in animation */
+           @keyframes slideIn {
+               from {
+                   transform: translateX(-100%);
+                   opacity: 0;
+               }
+               to {
+                   transform: translateX(0);
+                   opacity: 1;
+               }
+           }
+       
+           /* Keyframes for fade-out animation */
+           @keyframes fadeOut {
+               from {
+                   opacity: 1;
+               }
+               to {
+                   opacity: 0;
+               }
+           }
+       
+           /* Fading out class */
+           .fade-out {
+               animation: fadeOut 0.5s ease-out forwards;
+           }
+       
+           /* Icon styles */
+           .alert-icon {
+               margin-right: 10px;
+           }
+               /* Center the h2 title */
+               .animated-heading {
+                   font-family: 'Arial', sans-serif;
+                   font-size: 2.5rem;
+                   font-weight: bold;
+                   text-align: center;
+                   color: #007bff;
+                   text-shadow: 2px 2px 5px rgba(0, 0, 0, 0.2),
+                                -2px -2px 5px rgba(255, 255, 255, 0.5);
+                   background: linear-gradient(135deg, #007bff, #00c6ff);
+                   background-clip: text;
+                   -webkit-background-clip: text;
+                   -webkit-text-fill-color: transparent;
+                   margin-bottom: 2rem;
+                   padding: 10px;
+                   animation: float-glow 3s infinite ease-in-out;
+               }
+       
+               /* Animation for floating and glowing effect */
+               @keyframes float-glow {
+                   0%, 100% {
+                       transform: translateY(0);
+                       text-shadow: 2px 2px 5px rgba(0, 0, 0, 0.2),
+                                    -2px -2px 5px rgba(255, 255, 255, 0.5);
+                   }
+                   50% {
+                       transform: translateY(-10px);
+                       text-shadow: 2px 2px 10px rgba(0, 0, 0, 0.4),
+                                    -2px -2px 10px rgba(255, 255, 255, 0.8);
+                   }
+               }
+           </style>
+        <!-- Password Change Modal -->
+  <div class="modal fade" id="passwordChangeModal"  tabindex="-1" aria-labelledby="passwordChangeModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content modal-content-custom">
+            <div class="modal-header">
+                <h2 class="animated-heading" >Change Password</h2>
+            
+               
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="passwordChangeForm" method="post" action="{% url 'password_change' %}">
+                    {% csrf_token %}
+                    <div class="form-group mb-3">
+                        <label for="id_old_password" class="form-label text-dark">Current Password</label>
+                        <input type="password" class="form-control {% if form.old_password.errors %}is-invalid{% endif %}" name="old_password" id="id_old_password" required>
+                        {% for error in form.old_password.errors %}
+                            <div class="invalid-feedback">
+                                {{ error }}
+                            </div>
+                        {% endfor %}
+                    </div>
+                    <div class="form-group mb-3">
+                        <label for="id_new_password1" class="form-label text-dark">New Password</label>
+                        <input type="password" class="form-control {% if form.new_password1.errors %}is-invalid{% endif %}" name="new_password1" id="id_new_password1" required>
+                        {% for error in form.new_password1.errors %}
+                            <div class="invalid-feedback">
+                                {{ error }}
+                            </div>
+                        {% endfor %}
+                    </div>
+                    <div class="form-group mb-3">
+                        <label for="id_new_password2" class="form-label text-dark">Confirm New Password</label>
+                        <input type="password" class="form-control {% if form.new_password2.errors %}is-invalid{% endif %}" name="new_password2" id="id_new_password2" required>
+                        {% for error in form.new_password2.errors %}
+                            <div class="invalid-feedback">
+                                {{ error }}
+                            </div>
+                        {% endfor %}
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Change Password</button>
+                </form>
+                
+                <!-- Display non-field errors -->
+                <div id="passwordChangeMessage" class="mt-3">
+                    {% if form.non_field_errors %}
+                        {% for error in form.non_field_errors %}
+                            <div class="alert alert-danger alert-dismissible fade show" role="alert" style="border-radius: 5px;">
+                                <strong>Error!</strong> {{ error }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert" style="border-radius: 5px;">
+                                <strong>{% if message.tags == 'success' %}Success!{% else %}Notice!{% endif %}</strong> {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+                
+            </div>
+        </div>
+    </div>
+</div>
+    </div>
+    <style>
+        /* Modal Content */
+        .modal-content-custom {
+            background: linear-gradient(135deg, #f6e3f0, #b8e1f0); /* Updated background */
+            margin: 10% auto;
+            padding: 20px;
+            width: 80%;
+            border-radius: 8px;
+            color: white; /* Ensure text color contrasts with the background */
+            box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.2);
+        }
+        
+        /* Form Inputs and Buttons */
+        .modal-content-custom .form-control {
+            background: linear-gradient(135deg, #1A3B5D, #27496D); /* Match modal background */
+            color: white;
+            border: 1px solid #467dcf;
+            border-radius: 5px;
+        }
+        
+        .modal-content-custom .form-control:focus {
+            background: linear-gradient(135deg, #1A3B5D, #27496D); /* Match modal background */
+            color: white;
+            outline: none;
+            border: 1px solid #6b9fed;
+            box-shadow: 0px 0px 4px rgba(107, 159, 237, 0.8);
+        }
+        
+        .modal-content-custom .btn-primary {
+            background-color: #0367fe;
+            border: none;
+            padding: 10px 15px;
+            font-size: 16px;
+            border-radius: 5px;
+            transition: background-color 0.3s ease;
+        }
+        
+        .modal-content-custom .btn-primary:hover {
+            background-color: #0e4eae;
+        }
+        
+        /* Alerts */
+        .modal-content-custom .alert {
+            color: #fff;
+            background-color: #d9534f;
+            border: none;
+        }
+        
+        .modal-content-custom .alert-success {
+            background-color: #5cb85c;
+        }
+        </style>
+        
+    <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+    <script>
+        function toggleSidebar() {
+            var sidebar = document.querySelector('.sidebar');
+            sidebar.classList.toggle('open');
+        }
+    </script>
+    
+<script>
+    // JS to handle modal behavior for user password change
+    document.addEventListener('DOMContentLoaded', function () {
+        const passwordChangeLink = document.getElementById('passwordChangeLink');
+        const passwordChangeModal = new bootstrap.Modal(document.getElementById('passwordChangeModal'));
+        
+        if (passwordChangeLink) {
+            passwordChangeLink.addEventListener('click', function () {
+                passwordChangeModal.show();
+            });
+        }
+    
+        {% if modal_open %}
+        // Automatically show the modal if modal_open is True (password errors)
+        passwordChangeModal.show();
+        {% endif %}
+    });
+    </script>
+   
+    
+</body>
+
+</html>

@@ -1,0 +1,278 @@
+{% extends 'admin/adminbase.html' %}
+
+{% block title %}Admin - Add New Agent{% endblock %}
+
+{% block content %}
+<br><br>
+
+<h2 class="animated-heading">Add New Agent</h2>
+<div class="agent-form-container">
+    {% if form.errors %}
+        <div class="alert alert-danger">
+            <ul class="mb-0">
+                {% for field, errors in form.errors.items %}
+                    {% for error in errors %}
+                        <li><strong>{{ field }}:</strong> {{ error }}</li>
+                    {% endfor %}
+                {% endfor %}
+            </ul>
+        </div>
+    {% endif %}
+
+    <style>
+        /* Styling the title container */
+        .animated-heading {
+            font-family: 'Arial', sans-serif;
+            font-size: 2.5rem;
+            font-weight: bold;
+            text-align: center;
+            color: #007bff;
+            text-shadow: 2px 2px 5px rgba(0, 0, 0, 0.2),
+                         -2px -2px 5px rgba(255, 255, 255, 0.5);
+            background: linear-gradient(135deg, #007bff, #00c6ff);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 2rem;
+            padding: 10px;
+            animation: float-pulse 3s infinite ease-in-out; /* Correct animation name */
+        }
+        /* Animation for floating and pulsing effect */
+        @keyframes float-pulse {
+            0%, 100% {
+                transform: translateY(0);
+                text-shadow: 2px 2px 5px rgba(0, 0, 0, 0.2),
+                             -2px -2px 5px rgba(255, 255, 255, 0.5);
+            }
+            50% {
+                transform: translateY(-8px);
+                text-shadow: 4px 4px 10px rgba(0, 0, 0, 0.4),
+                             -4px -4px 10px rgba(255, 255, 255, 0.8);
+            }
+        }
+    </style>
+    
+    <form id="agentForm" method="POST" enctype="multipart/form-data" class="card shadow-lg p-5 border-0 rounded-3">
+        {% csrf_token %}
+        
+        <div class="agent-form-row">
+            <div class="agent-form-left mb-4">
+                <label for="firstName" class="agent-form-label text-dark fw-semibold">Agent Name</label>
+                <input type="text" name="first_name" id="firstName" class="agent-form-field" placeholder="Enter Agent Name" value="{{ form.first_name.value|default:'' }}" required>
+            </div>
+            
+            <div class="agent-form-left mb-4 d-none"> <!-- Optionally keep it hidden if needed -->
+                <label for="username" class="agent-form-label text-dark fw-semibold">Username</label>
+                <input type="text" name="username" id="username" class="agent-form-field" value="" disabled>
+            </div>
+            
+            <div class="agent-form-right mb-4">
+                <label for="email" class="agent-form-label text-dark fw-semibold">Email</label>
+                <input type="email" name="email" id="email" class="agent-form-field" placeholder="Enter Email Address" value="{{ form.email.value|default:'' }}" required>
+                <div id="emailError" class="form-text text-danger"></div>
+            </div>
+            
+            <div class="agent-form-right mb-4">
+                <label for="dob" class="agent-form-label text-dark fw-semibold">Date of Birth</label>
+                <input type="date" name="dob" id="dob" class="agent-form-field" style="background-color: #ffffff; color: #df2424;" value="{{ form.dob.value|default:'' }}" required>
+            </div>
+        </div>
+        
+        <div class="agent-form-row">
+            <div class="agent-form-left mb-4">
+                <label for="address" class="agent-form-label text-dark fw-semibold">Address</label>
+                <textarea name="address" id="address" class="agent-form-field" rows="3" placeholder="Enter Address" required>{{ form.address.value|default:'' }}</textarea>
+            </div>
+            
+            <div class="agent-form-right mb-4">
+                <label for="designation" class="agent-form-label text-dark fw-semibold">Designation</label>
+                <input type="text" name="designation" id="designation" class="agent-form-field" placeholder="Enter Designation" value="{{ form.designation.value|default:'' }}" required>
+            </div>
+        </div>
+        
+        <div class="agent-form-row">
+            <div class="agent-form-left mb-4">
+                <label for="joiningDate" class="agent-form-label text-dark fw-semibold">Joining Date</label>
+                <input type="date" name="joining_date" id="joiningDate" class="agent-form-field" style="background-color: #ffffff; color: #df2424;" value="{{ form.joining_date.value|default:'' }}" required>
+            </div>
+            
+            <div class="agent-form-right mb-4">
+                <label for="salary" class="agent-form-label text-dark fw-semibold">Salary</label>
+                <input type="number" name="salary" id="salary" class="agent-form-field" placeholder="Enter Salary" value="{{ form.salary.value|default:'' }}" required>
+            </div>
+        </div>
+        
+        <div class="agent-form-row">
+            <div class="agent-form-left mb-4">
+                <label for="location" class="agent-form-label text-dark fw-semibold">Location</label>
+                <input type="text" name="location" id="location" class="agent-form-field" placeholder="Enter Location" value="{{ form.location.value|default:'' }}" required>
+            </div>
+            
+            <div class="agent-form-right mb-4">
+                <label for="phoneNumber" class="agent-form-label text-dark fw-semibold">Phone Number</label>
+                <input type="tel" name="phone_number" id="phoneNumber" class="agent-form-field" placeholder="Enter Phone Number" value="{{ form.phone_number.value|default:'' }}" required>
+                <div id="phoneError" class="form-text text-danger"></div>
+            </div>
+        </div>
+        
+        <div class="mb-3">
+            <label for="profilePhoto" class="form-label text-dark"><b>Profile Photo</b></label>
+            <input type="file" name="profile_photo" id="profilePhoto" class="form-control" accept="image/*" required>
+            <small class="text-dark">Upload a profile picture.</small>
+        </div>
+    
+        <div class="text-end">
+            <button type="submit" class="agent-btn agent-btn-yellow">Submit</button>
+        </div>
+    </form>
+    
+    
+
+<!-- Bootstrap CSS -->
+
+
+<!-- Bootstrap Bundle with Popper -->
+
+<style>
+/* Form Row Styles */
+.agent-form-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+/* Create two columns */
+.agent-form-left, .agent-form-right {
+    flex: 1;
+    min-width: 250px; /* Set a minimum width for the columns */
+}
+
+/* Label Styles */
+.agent-form-label {
+    font-size: 0.9rem; /* Adjust font size */
+    font-weight: 600;
+    color: #333; /* Set text color for labels */
+    text-align: left;
+}
+
+/* Input Field Styles */
+.agent-form-field {
+    width: 100%;
+    padding: 10px;
+    font-size: 0.9rem;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    background-color: #ffffff;
+}
+
+/* Button Styles */
+.agent-btn {
+    background-color: #0069e1;
+    color: #fff;
+    border: none;
+    padding: 12px 20px;
+    font-size: 0.9rem;
+    cursor: pointer;
+    border-radius: 5px;
+    transition: background-color 0.3s ease;
+}
+
+.agent-btn:hover {
+    background-color: #1A3B5D;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .agent-form-left, .agent-form-right {
+        flex: 1 100%;
+        min-width: 100%;
+    }
+    
+    /* Adjust form layout for smaller screens */
+    #agentForm {
+        padding: 10px;
+    }
+
+    .agent-form-row {
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .agent-btn {
+        width: 100%;
+        padding: 12px;
+    }
+}
+/* Apply the gradient background to the form */
+#agentForm {
+    background: linear-gradient(135deg, #f6e3f0, #b8e1f0);
+    padding: 30px;
+    border-radius: 10px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+
+</style>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+
+<!-- Add this to include the required FontAwesome icons -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+<!-- Bootstrap CSS (use the version you're working with) -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+<!-- jQuery (required for Bootstrap 4 modals) -->
+<script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+
+<!-- Bootstrap JS (required for Bootstrap 4 modals) -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@4.5.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+    // Toggle between form sections
+    document.getElementById('nextToStep2').addEventListener('click', () => {
+        document.getElementById('section-1').style.display = 'none';
+        document.getElementById('section-2').style.display = 'block';
+    });
+
+    document.getElementById('backToStep1').addEventListener('click', () => {
+        document.getElementById('section-2').style.display = 'none';
+        document.getElementById('section-1').style.display = 'block';
+    });
+
+    // Email validation
+    const emailInput = document.getElementById('email');
+    const emailError = document.getElementById('emailError');
+    emailInput.addEventListener('input', () => {
+        const email = emailInput.value;
+        if (email.length > 3) {
+            fetch("{% url 'validate_email' %}", {
+                method: "POST",
+                headers: { "Content-Type": "application/json", "X-CSRFToken": "{{ csrf_token }}" },
+                body: JSON.stringify({ email: email }),
+            })
+                .then(response => response.json())
+                .then(data => {
+                    emailError.textContent = data.exists ? "This email is already in use." : "";
+                });
+        }
+    });
+
+    // Phone number validation
+    const phoneInput = document.getElementById('phoneNumber');
+    const phoneError = document.getElementById('phoneError');
+    phoneInput.addEventListener('input', () => {
+        const phoneNumber = phoneInput.value;
+        if (phoneNumber) {
+            fetch("{% url 'validate_phone' %}", {
+                method: "POST",
+                headers: { "Content-Type": "application/json", "X-CSRFToken": "{{ csrf_token }}" },
+                body: JSON.stringify({ phone_number: phoneNumber }),
+            })
+                .then(response => response.json())
+                .then(data => {
+                    phoneError.textContent = data.exists ? "This phone number is already in use." : "";
+                });
+        }
+    });
+</script>
+{% endblock %}

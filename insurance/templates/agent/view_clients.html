@@ -1,0 +1,1194 @@
+{% extends 'agent/agentbase.html' %}
+{% block title %}Admin - Manage Campaign{% endblock %}
+{% block content %}
+
+<!-- Main content for displaying client details in cards -->
+<div class="main-content">
+    <h2 class="animated-heading">Client Details</h2>
+    <div class="message-container" id="messages">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert {% if message.tags %}alert-{{ message.tags }}{% else %}alert-info{% endif %} alert-dismissible slide-in d-flex align-items-center" role="alert">
+                    <i class="alert-icon {% if message.tags == 'success' %}fas fa-check-circle text-success{% elif message.tags == 'error' %}fas fa-exclamation-circle text-danger{% else %}fas fa-info-circle text-info{% endif %}"></i>
+                    <span class="flex-grow-1">{{ message }}</span>
+                    <button type="button" class="btn-close ms-2" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+    </div>
+
+<style>
+    /* Styling the title container */
+    .animated-heading {
+        font-family: 'Arial', sans-serif;
+        font-size: 2.5rem;
+        font-weight: bold;
+        text-align: center;
+        color: #007bff;
+        text-shadow: 2px 2px 5px rgba(0, 0, 0, 0.2),
+                     -2px -2px 5px rgba(255, 255, 255, 0.5);
+        background: linear-gradient(135deg, #007bff, #00c6ff);
+        background-clip: text;
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        margin-bottom: 2rem;
+        padding: 10px;
+        animation: float-pulse 3s infinite ease-in-out; /* Floating & Pulsing Animation */
+    }
+
+    /* Animation for floating and pulsing effect */
+    @keyframes float-pulse {
+        0%, 100% {
+            transform: translateY(0);
+            text-shadow: 2px 2px 5px rgba(0, 0, 0, 0.2),
+                         -2px -2px 5px rgba(255, 255, 255, 0.5);
+        }
+        50% {
+            transform: translateY(-8px);
+            text-shadow: 4px 4px 10px rgba(0, 0, 0, 0.4),
+                         -4px -4px 10px rgba(255, 255, 255, 0.8);
+        }
+    }
+    /* Card Container */
+.card-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    justify-content: center;
+    padding: 20px;
+   
+}
+
+/* Card Styling */
+.card {
+    background: linear-gradient(135deg, #f6e3f0, #b8e1f0) ;
+    color: white;
+    border-radius: 15px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    width: 300px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3);
+}
+
+/* Profile Photo */
+.profile-photo {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    border: 3px solid white;
+    object-fit: cover;
+    margin-bottom: 15px;
+}
+
+/* Placeholder Styling */
+.profile-placeholder {
+    width: 100px;
+    height: 100px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #374785;
+    color: white;
+    border-radius: 50%;
+    margin-bottom: 15px;
+    font-size: 14px;
+}
+
+/* Client Details */
+.client-details {
+    text-align: center;
+}
+
+.client-details h3 {
+    font-size: 20px;
+    margin: 10px 0;
+}
+
+.profession {
+    font-size: 14px;
+    font-style: italic;
+    margin-bottom: 15px;
+}
+
+.client-info p {
+    margin: 5px 0;
+}
+
+/* Card Buttons */
+.card-buttons {
+    margin-top: 15px;
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+}
+
+.card-buttons .btn {
+    padding: 8px 15px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    transition: background 0.3s ease, transform 0.2s ease;
+}
+
+.card-buttons .btn-info {
+    background: #007bff;
+    color: white;
+}
+
+.card-buttons .btn-info:hover {
+    background: #0056b3;
+    transform: scale(1.05);
+}
+
+.card-buttons .btn-primary {
+    background: #28a745;
+    color: white;
+}
+
+.card-buttons .btn-primary:hover {
+    background: #218838;
+    transform: scale(1.05);
+}
+
+.card-buttons .btn-danger {
+    background: #dc3545;
+    color: white;
+}
+
+.card-buttons .btn-danger:hover {
+    background: #c82333;
+    transform: scale(1.05);
+}
+
+</style>
+
+{% if no_clients %}
+    <div class="popover-container">
+        <div class="popover fade show" role="tooltip">
+            <div class="popover-arrow"></div>
+            <h3 class="popover-header">No Clients Found</h3>
+            <div class="popover-body">There are no clients to display for this agent.</div>
+        </div>
+    </div>
+
+{% endif %}
+
+<style>
+/* Center the popover in the middle of the page */
+.popover-container {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 1050; /* Make sure it appears above other content */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;  /* Make the container fill the viewport */
+}
+
+.popover {
+    max-width: 400px; /* Adjust the width of the popover */
+    width: 100%;  /* Make the popover responsive */
+    text-align: center;
+}
+
+.popover-header {
+    background-color: #f8f9fa; /* Customize the header */
+    font-weight: bold;
+}
+
+.popover-body {
+    background-color: #ffffff;
+    padding: 20px;
+    border-radius: 5px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+
+</style>
+   <!-- Card Container -->
+<div class="card-container">
+    {% for client in clients %}
+    <div class="card">
+        <!-- Profile Photo Section -->
+        {% if client.profile_photo %}
+        <img src="{{ client.profile_photo.url }}" alt="Profile Photo" class="profile-photo">
+    {% else %}
+          <div class="profile-placeholder">
+            <i class="fas fa-user-circle profile-icon"></i>
+        </div>
+    {% endif %}
+    
+
+        <!-- Client Card Details -->
+        <div class="client-details">
+            <h3 class="text-dark">{{ client.name }}</h3>
+            <p class="profession text-dark">{{ client.profession }}</p>
+            <div class="client-info">
+                <!-- <p>📱 Phone: {{ client.phone }}</p>
+                <p>🎂 Date of Birth: {{ client.dob|date:"M d, Y" }}</p> -->
+                <!-- <p>🏠 Address: {{ client.address }}</p> -->
+            </div>
+      
+        <!-- Action Buttons -->
+        <div class="card-buttons">
+            <!-- View Details Button -->
+            <button class="btn btn-info" onclick="showModal('viewModal{{ client.id }}')">
+                <i class="fas fa-info-circle"></i> Details
+            </button>
+            <!-- Edit Button -->
+            <button class="btn btn-primary" onclick="showModal('editModal{{ client.id }}')">
+                <i class="fas fa-edit"></i> Edit
+            </button>
+            <!-- Delete Button -->
+            <button class="btn btn-danger" onclick="confirmDelete({{ client.id }})">
+                <i class="fas fa-trash"></i> Delete
+            </button>
+        </div>
+    </div>
+
+</div>
+<div id="viewModal{{ client.id }}" class="modal" style="display: none;">
+    <div class="modal-content" style="
+        background: linear-gradient(135deg, #f6e3f0, #b8e1f0);; 
+        color: white;
+        margin: 5% auto;
+        padding: 20px;
+        border-radius: 8px;
+        width: 80%;
+        max-width: 600px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    ">
+        <span class="close" onclick="closeModal('viewModal{{ client.id }}')" style="
+            font-size: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            float: right;
+            color: rgb(236, 16, 16);
+        ">&times;</span>
+        <h3 class="animated-heading" style="
+            text-align: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #dce2f0;
+            margin-bottom: 15px;
+        ">Details of {{ client.name }}</h3>
+          <!-- Profile Photo Section -->
+          <div style="text-align: center; margin-bottom: 20px;">
+            {% if client.profile_photo %}
+                <!-- Display client's profile photo -->
+                <img src="{{ client.profile_photo.url }}" alt="Profile Photo" class="profile-photo" style="width: 150px; height: 150px; border-radius: 50%; object-fit: cover;">
+            {% else %}
+                <!-- Default icon placeholder -->
+                <div class="profile-placeholder" style="width: 150px; height: 150px; border-radius: 50%; display: flex; justify-content: center; align-items: center; background-color: #ccc;">
+                    <i class="fas fa-user-circle" style="font-size: 80px; color: #fff;"></i>
+                </div>
+            {% endif %}
+        </div>
+        
+        <!-- Basic Details Section -->
+        <div class="modal-details" style="margin-top: 20px;">
+            <h4 style="font-size: 1.2rem; color: #000000; margin-bottom: 10px;">Basic Details</h4>
+
+            <div class="modal-detail" style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.2);">
+                <span class="label" style="font-weight: bold; color: #000000;">✉️ Email:</span>
+                <span class="value" style="color: #000000;">{{ client.email }}</span>
+            </div>
+            <div class="modal-detail" style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.2);">
+                <span class="label" style="font-weight: bold; color: #000000;">🎂 Date of Birth:</span>
+                <span class="value" style="color: #000000;">{{ client.dob|date:"M d, Y" }}</span>
+            </div>
+            <div class="modal-detail" style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.2);">
+                <span class="label" style="font-weight: bold; color: #000000;">🏠 Address:</span>
+                <span class="value" style="color: #010101;">{{ client.address }}</span>
+            </div>
+            <div class="modal-detail" style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.2);">
+                <span class="label" style="font-weight: bold; color: #000000;">🎓 Qualification:</span>
+                <span class="value" style="color: #000000;">{{ client.qualification }}</span>
+            </div>
+        </div>
+
+        <!-- Contact Details Section -->
+        <div class="modal-details" style="margin-top: 20px;">
+            <h4 style="font-size: 1.2rem; color: #000000; margin-bottom: 10px;">Contact Details</h4>
+
+            <div class="modal-detail" style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.2);">
+                <span class="label" style="font-weight: bold; color: #000000;">📱 Phone:</span>
+                <span class="value" style="color: #000000;">{{ client.phone }}</span>
+            </div>
+            <div class="modal-detail" style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.2);">
+                <span class="label" style="font-weight: bold; color: #000000;">💵 Annual Income:</span>
+                <span class="value" style="color: #000000;">{{ client.annual_income }}</span>
+            </div>
+            <div class="modal-detail" style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.2);">
+                <span class="label" style="font-weight: bold; color: #000000;">📇 Aadhar Card:</span>
+                <span class="value" style="color: #000000;">{{ client.aadhar_card }}</span>
+            </div>
+            <div class="modal-detail" style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.2);">
+                <span class="label" style="font-weight: bold; color: #000000;">🪪 PAN Card:</span>
+                <span class="value" style="color: #000000;">{{ client.pan_card }}</span>
+            </div>
+        </div>
+
+        <!-- Policy Section -->
+        <div class="modal-details" style="margin-top: 20px;">
+            <h4 style="font-size: 1.2rem; color: #000000; margin-bottom: 10px;">Policy</h4>
+
+            <div class="modal-detail" style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.2);">
+                <span class="label" style="font-weight: bold; color: #000000;">💍 Marital Status:</span>
+                <span class="value" style="color: #000000;">{{ client.marital_status }}</span>
+            </div>
+            <div class="modal-detail" style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.2);">
+                <span class="label" style="font-weight: bold; color: #000000;">🌟 Interests:</span>
+                <span class="value" style="color: #000000;">{{ client.interests }}</span>
+            </div>
+            <div class="modal-detail" style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.2);">
+                <span class="label" style="font-weight: bold; color: #000000;">🖊️ Remarks:</span>
+                <span class="value" style="color: #000000;">{{ client.remarks }}</span>
+            </div>
+        </div>
+
+        <!-- Additional Details Section -->
+        <div class="modal-details" style="margin-top: 20px;">
+            <h4 style="font-size: 1.2rem; color: #000000; margin-bottom: 10px;">Additional Details</h4>
+
+            <div class="modal-detail" style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.2);">
+                <span class="label" style="font-weight: bold; color: #000000;">⏰ Preferred Contact Time:</span>
+                <span class="value" style="color: #000000;">{{ client.preferred_contact_time }}</span>
+            </div>
+            <div class="modal-detail" style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.2);">
+                <span class="label" style="font-weight: bold; color: #000000;">🤝 Willingness to Share:</span>
+                <span class="value" style="color: #000000;">{{ client.willingness_to_share }}</span>
+            </div>
+            <div class="modal-detail" style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.2);">
+                <span class="label" style="font-weight: bold; color: #000000;">✅ Claim Satisfaction:</span>
+                <span class="value" style="color: #000000;">{{ client.claim_satisfaction }}</span>
+            </div>
+            <div class="modal-detail" style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.2);">
+                <span class="label" style="font-weight: bold; color: #000000;">🏢 Existing Company Name:</span>
+                <span class="value" style="color: #000000;">{{ client.existing_company_name }}</span>
+            </div>
+            <div class="modal-detail" style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.2);">
+                <span class="label" style="font-weight: bold; color: #000000;">😊 Customer Satisfaction:</span>
+                <span class="value" style="color: #000000;">{{ client.customer_satisfaction }}</span>
+            </div>
+            <div class="modal-detail" style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.2);">
+                <span class="label" style="font-weight: bold; color: #000000;">💵 Income Level:</span>
+                <span class="value" style="color: #000000;">{{ client.income_level }}</span>
+            </div>
+            <div class="modal-detail" style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.2);">
+                <span class="label" style="font-weight: bold; color: #000000;">💼 Profession:</span>
+                <span class="value" style="color: #000000;">{{ client.profession }}</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+        <div id="deleteModal" class="modal">
+            <div class="modal-content">
+                <span class="close" onclick="closeModal('deleteModal')">&times;</span>
+                <h3>Confirm Delete</h3>
+                <p>Are you sure you want to delete this client?</p>
+                <form id="deleteForm" method="POST" action="">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger">Yes, Delete</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('deleteModal')">Cancel</button>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Modal for Editing Client Details -->
+        <div id="editModal{{ client.id }}" style="
+        display: none; 
+        position: fixed; 
+        z-index: 1000; 
+        left: 50%; 
+        top: 50%; 
+        transform: translate(-50%, -50%); 
+        width: 70%; /* Adjusted width for responsiveness */
+        max-width: 600px; /* Limit maximum width */
+        max-height: 90%; /* Prevent modal overflow */
+        background-color: #fff; 
+        border-radius: 8px; 
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2); 
+        overflow-y: auto; /* Enable vertical scrolling if needed */
+    ">
+        <div style="
+            background: linear-gradient(135deg, #f6e3f0, #b8e1f0);
+            margin: 10% auto; 
+            padding: 20px; 
+            width: 80%; 
+            border-radius: 8px; 
+            color: white; 
+            box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.2);">
+            <span onclick="closeModal('editModal{{ client.id }}')" style="
+                position: absolute; 
+                top: 15px; 
+                right: 20px; 
+                font-size: 1.5em; 
+                cursor: pointer; 
+                color: white;">&times;</span>
+            
+            <h3 class="animated-heading">Edit Details of {{ client.name }}</h3>
+            <form method="POST" action="{% url 'edit_client' client.id %}" enctype="multipart/form-data" onsubmit="return validateForm()">
+                {% csrf_token %}
+            
+                <div class="container py-4" style="max-width: 800px;">
+                    <!-- Modal Header -->
+                    <div class="row mb-3">
+                        <div class="col">
+                            <h4 class="text-dark">Edit Client Details</h4>
+                        </div>
+                    </div>
+            
+                    <!-- Basic Details Section -->
+                    <div class="row mb-4">
+                        <h5 class="text-dark">Basic Details</h5>
+                        
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="name{{ client.id }}" class="form-label text-dark">Name</label>
+                                <input type="text" id="name{{ client.id }}" name="name" class="form-control" value="{{ client.name }}" required>
+                            </div>
+                        </div>
+            
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="dob{{ client.id }}" class="form-label text-dark">Date of Birth</label>
+                                <input type="date" id="dob{{ client.id }}" name="dob" class="form-control" value="{{ client.dob|date:'Y-m-d' }}" required>
+                            </div>
+                        </div>
+            
+                        <div class="col-12">
+                            <div class="form-group">
+                                <label for="address{{ client.id }}" class="form-label text-dark">Address</label>
+                                <textarea id="address{{ client.id }}" name="address" class="form-control" required>{{ client.address }}</textarea>
+                            </div>
+                        </div>
+                    </div>
+            
+                    <!-- Qualification Section -->
+                    <div class="row mb-4">
+                        <h5 class="text-dark">Qualification</h5>
+            
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="profession{{ client.id }}" class="form-label text-dark">Profession</label>
+                                <input type="text" id="profession{{ client.id }}" name="profession" class="form-control" value="{{ client.profession }}" required>
+                            </div>
+                        </div>
+            
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="qualification{{ client.id }}" class="form-label text-dark">Qualification</label>
+                                <input type="text" id="qualification{{ client.id }}" name="qualification" class="form-control" value="{{ client.qualification }}">
+                            </div>
+                        </div>
+            
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="annual_income{{ client.id }}" class="form-label text-dark">Annual Income</label>
+                                <input type="text" id="annual_income{{ client.id }}" name="annual_income" class="form-control" value="{{ client.annual_income }}">
+                            </div>
+                        </div>
+                    </div>
+            
+                    <!-- Contact Details Section -->
+                    <div class="row mb-4">
+                        <h5 class="text-dark">Contact Details</h5>
+            
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="email{{ client.id }}" class="form-label text-dark">Email</label>
+                                <input type="email" id="email{{ client.id }}" name="email" class="form-control" value="{{ client.email }}" required oninput="validateEmail('{{ client.id }}')">
+                                <small id="emailError{{ client.id }}" class="text-danger"></small>
+                            </div>
+                        </div>
+            
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="phone{{ client.id }}" class="form-label text-dark">Phone</label>
+                                <input type="text" id="phone{{ client.id }}" name="phone" class="form-control" value="{{ client.phone }}" required oninput="validatePhone('{{ client.id }}')">
+                                <small id="phoneError{{ client.id }}" class="text-danger"></small>
+                            </div>
+                        </div>
+                    </div>
+            
+                    <!-- Identification Section -->
+                    <div class="row mb-4">
+                        <h5 class="text-dark">Identification</h5>
+            
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="aadhar_card{{ client.id }}" class="form-label text-dark">Aadhar Card</label>
+                                <input type="text" id="aadhar_card{{ client.id }}" name="aadhar_card" class="form-control" value="{{ client.aadhar_card }}" required oninput="validateAadhar('{{ client.id }}')">
+                                <small id="aadharError{{ client.id }}" class="text-danger"></small>
+                            </div>
+                        </div>
+            
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="pan_card{{ client.id }}" class="form-label text-dark">PAN Card</label>
+                                <input type="text" id="pan_card{{ client.id }}" name="pan_card" class="form-control" value="{{ client.pan_card }}" required oninput="validatePAN('{{ client.id }}')">
+                                <small id="panError{{ client.id }}" class="text-danger"></small>
+                            </div>
+                        </div>
+                    </div>
+            
+                    <!-- Profile Photo Section -->
+                    <div class="row mb-4">
+                        <div class="col">
+                            <label for="profile_photo{{ client.id }}" class="form-label text-dark">Profile Photo</label>
+                            {% if client.profile_photo %}
+                                <img id="profilePhotoPreview{{ client.id }}" src="{{ client.profile_photo.url }}" alt="Profile Photo" class="img-fluid rounded mb-2" style="max-width: 150px;">
+                            {% endif %}
+                            <input type="file" id="profile_photo{{ client.id }}" name="profile_photo" class="form-control" accept="image/*" onchange="previewProfilePhoto(event)">
+                        </div>
+                    </div>
+            
+                    <!-- Submit and Close Buttons -->
+                    <div class="row text-center">
+                        <div class="col">
+                            <button type="submit" class="btn btn-primary">Save Changes</button><br><br>
+                            <button type="button" onclick="closeModal('editModal{{ client.id }}')" class="btn btn-secondary">Close</button>
+                        </div>
+                    </div>
+                </div>
+            </form>
+            
+            
+        </div>
+    </div>
+    
+
+        {% endfor %}
+    </div>
+</div>
+<script>
+    // Validate Email using AJAX
+    function validateEmail(clientId) {
+        var email = document.getElementById('email' + clientId).value;
+        var emailError = document.getElementById('emailError' + clientId);
+        
+        if (email) {
+            fetch("{% url 'check_existing_email' %}", {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+                },
+                body: JSON.stringify({ 'email': email })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.exists) {
+                    emailError.textContent = 'This email is already taken.';
+                } else {
+                    emailError.textContent = '';
+                }
+            });
+        }
+    }
+
+    // Validate Phone Number using AJAX
+    function validatePhone(clientId) {
+        var phone = document.getElementById('phone' + clientId).value;
+        var phoneError = document.getElementById('phoneError' + clientId);
+
+        if (phone) {
+            fetch("{% url 'check_existing_phone' %}", {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+                },
+                body: JSON.stringify({ 'phone': phone })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.exists) {
+                    phoneError.textContent = 'This phone number is already registered.';
+                } else {
+                    phoneError.textContent = '';
+                }
+            });
+        }
+    }
+
+    // Validate Aadhar using AJAX
+    function validateAadhar(clientId) {
+        var aadhar = document.getElementById('aadhar_card' + clientId).value;
+        var aadharError = document.getElementById('aadharError' + clientId);
+
+        if (aadhar) {
+            fetch("{% url 'check_existing_aadhar' %}", {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+                },
+                body: JSON.stringify({ 'aadhar': aadhar })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.exists) {
+                    aadharError.textContent = 'This Aadhar card is already registered.';
+                } else {
+                    aadharError.textContent = '';
+                }
+            });
+        }
+    }
+
+    // Validate PAN Card using AJAX
+    function validatePAN(clientId) {
+        var pan = document.getElementById('pan_card' + clientId).value;
+        var panError = document.getElementById('panError' + clientId);
+
+        if (pan) {
+            fetch("{% url 'check_existing_pan' %}", {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+                },
+                body: JSON.stringify({ 'pan': pan })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.exists) {
+                    panError.textContent = 'This PAN card is already registered.';
+                } else {
+                    panError.textContent = '';
+                }
+            });
+        }
+    }
+
+    // Function to close the modal (if applicable)
+    function closeModal(modalId) {
+        var modal = document.getElementById(modalId);
+        modal.style.display = 'none';  // Hides the modal
+    }
+</script>
+
+<script>
+    function validateEmail(clientId) {
+        const emailInput = document.getElementById(`email${clientId}`);
+        const errorElement = document.getElementById(`emailError${clientId}`);
+        const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+        if (emailPattern.test(emailInput.value) && emailInput.value.endsWith('.com')) {
+            // Clear error message if input is valid
+            errorElement.textContent = "";
+            // Proceed with AJAX uniqueness validation
+            validateUniqueness('email', emailInput.value, clientId, errorElement);
+        } else {
+            // Show error message if invalid
+            errorElement.textContent = "Invalid email format. Must end with '.com'.";
+        }
+    }
+
+    function validatePhone(clientId) {
+        const phoneInput = document.getElementById(`phone${clientId}`);
+        const errorElement = document.getElementById(`phoneError${clientId}`);
+        const phonePattern = /^\d{10}$/;
+
+        if (phonePattern.test(phoneInput.value)) {
+            // Clear error message if input is valid
+            errorElement.textContent = "";
+            // Proceed with AJAX uniqueness validation
+            validateUniqueness('phone', phoneInput.value, clientId, errorElement);
+        } else {
+            // Show error message if invalid
+            errorElement.textContent = "Phone number must be exactly 10 digits.";
+        }
+    }
+
+    function validateAadhar(clientId) {
+        const aadharInput = document.getElementById(`aadhar_card${clientId}`);
+        const errorElement = document.getElementById(`aadharError${clientId}`);
+        const aadharPattern = /^\d{12}$/;
+
+        if (aadharPattern.test(aadharInput.value)) {
+            // Clear error message if input is valid
+            errorElement.textContent = "";
+            // Proceed with AJAX uniqueness validation
+            validateUniqueness('aadhar_card', aadharInput.value, clientId, errorElement);
+        } else {
+            // Show error message if invalid
+            errorElement.textContent = "Aadhar card must be exactly 12 digits.";
+        }
+    }
+
+    function validatePAN(clientId) {
+        const panInput = document.getElementById(`pan_card${clientId}`);
+        const errorElement = document.getElementById(`panError${clientId}`);
+        const panPattern = /^[A-Z]{5}[0-9]{4}[A-Z]{1}$/;
+    
+        // Log the input value for debugging
+        console.log("PAN Input Value:", panInput.value);
+    
+        if (panPattern.test(panInput.value)) {
+            // Clear the error message if the PAN format is correct
+            errorElement.textContent = "";
+    
+            // Proceed with AJAX uniqueness validation
+            validateUniqueness('pan_card', panInput.value, clientId, errorElement);
+        } else {
+            // Show an error message if the PAN format is incorrect
+            errorElement.textContent = "Invalid PAN card format (e.g., ABCDE1234F).";
+        }
+    }
+    
+
+    function validateUniqueness(field, value, clientId, errorElement) {
+        const data = {};
+        data[field] = value;
+
+        // Send AJAX request to validate uniqueness
+        $.ajax({
+            url: "{% url 'validate_client_uniqueness' %}",
+            type: "POST",
+            data: JSON.stringify(data),
+            contentType: "application/json",
+            headers: {
+                "X-CSRFToken": "{{ csrf_token }}",
+            },
+            success: function (response) {
+                if (!response.is_valid) {
+                    // Show error if not unique
+                    errorElement.textContent = response.message;
+                } else {
+                    // Clear error if unique
+                    errorElement.textContent = "";
+                }
+            },
+            error: function () {
+                errorElement.textContent = "Error validating. Try again.";
+            }
+        });
+    }
+</script>
+
+
+<style>
+    .profile-placeholder {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100px;
+        height: 100px;
+        border-radius: 50%;
+        background-color: #f4f4f4;
+    }
+    
+    .profile-icon {
+        font-size: 50px;
+        color: #888;
+    }
+    
+    /* Basic Modal Styles */
+.modal-content {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    padding: 20px;
+    background-color: white;
+    border-radius: 8px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+}
+
+/* Left Column */
+.column-left, .column-right {
+    flex: 1;
+    padding: 10px;
+    min-width: 300px;
+}
+
+.form-group {
+    margin-bottom: 15px;
+}
+
+.form-label {
+    font-weight: bold;
+    display: block;
+    margin-bottom: 5px;
+}
+
+.form-control {
+    width: 100%;
+    padding: 10px;
+    margin: 5px 0;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-size: 14px;
+}
+
+.text-danger {
+    color: red;
+    font-size: 12px;
+}
+
+/* Profile Photo Section */
+.profile-photo {
+    text-align: center;
+    margin-top: 20px;
+}
+
+.profile-photo-preview {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    object-fit: cover;
+    display: block;
+    margin: auto;
+}
+
+.profile-no-photo {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    background-color: #e9ecef;
+    color: #6c757d;
+    font-style: italic;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+}
+
+/* Buttons */
+.modal-footer {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.btn {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.btn-primary {
+    background-color: #0066cc;
+    color: white;
+}
+
+.btn-secondary {
+    background-color: #d9534f;
+    color: white;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .modal-content {
+        flex-direction: column;
+        padding: 10px;
+    }
+
+    .column-left, .column-right {
+        min-width: 100%;
+    }
+
+    .form-control {
+        font-size: 13px;
+    }
+
+    .profile-photo-preview, .profile-no-photo {
+        width: 80px;
+        height: 80px;
+    }
+
+    .btn {
+        width: 100%;
+        padding: 12px;
+    }
+}
+
+@media (max-width: 480px) {
+    .modal-content {
+        padding: 5px;
+    }
+
+    .form-label {
+        font-size: 12px;
+    }
+
+    .form-control {
+        font-size: 12px;
+    }
+
+    .btn {
+        padding: 10px;
+    }
+}
+
+</style>
+<!-- <script>
+    function previewProfilePhoto(event) {
+        var input = event.target;
+        var preview = document.getElementById('profilePhotoPreview');
+        var noPhotoDiv = document.getElementById('noPhotoAvailable');
+
+        if (input.files && input.files[0]) {
+            var reader = new FileReader();
+            reader.onload = function(e) {
+                preview.src = e.target.result;
+                preview.style.display = 'block';
+                if (noPhotoDiv) {
+                    noPhotoDiv.style.display = 'none';
+                }
+            }
+            reader.readAsDataURL(input.files[0]);
+        } else {
+            preview.style.display = 'none';
+            if (noPhotoDiv) {
+                noPhotoDiv.style.display = 'flex';
+            }
+        }
+    }
+</script> -->
+<script>
+    function previewProfilePhoto(event) {
+        const preview = document.getElementById('profilePhotoPreview');
+        const file = event.target.files[0];
+
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                preview.src = e.target.result;
+                preview.style.display = 'block';
+                document.getElementById('noPhotoAvailable').style.display = 'none';
+            };
+            reader.readAsDataURL(file);
+        } else {
+            preview.style.display = 'none';
+            document.getElementById('noPhotoAvailable').style.display = 'block';
+        }
+    }
+</script>
+
+
+<style>
+  /* Modal background */
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+    overflow-y: auto; /* Allow scrolling if the content is too tall */
+}
+
+/* Modal content box */
+.modal-content {
+    background-color: #fff;
+    margin: 5% auto; /* Centering */
+    padding: 20px;
+    border-radius: 8px;
+    width: 90%; /* Default for mobile view */
+    max-width: 600px; /* Max width on large screens */
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    transition: all 0.3s ease-in-out;
+    overflow: hidden; /* Prevent overflow of modal content */
+}
+
+/* Close button */
+.close {
+    font-size: 20px;
+    font-weight: bold;
+    cursor: pointer;
+    float: right;
+    color: #333;
+    transition: color 0.2s ease-in-out;
+}
+
+.close:hover {
+    color: #f00;
+}
+
+/* Modal title styling */
+.modal-title {
+    text-align: center;
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: #007bff;
+    margin-bottom: 15px;
+}
+
+/* Modal details section */
+.modal-details {
+    margin-top: 20px;
+}
+
+.modal-detail {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 0;
+    border-bottom: 1px solid #ddd;
+}
+
+.modal-detail .label {
+    font-weight: bold;
+    color: #333;
+}
+
+.modal-detail .value {
+    color: #555;
+}
+
+/* Mobile-first responsiveness */
+@media (max-width: 767px) {
+    .modal-content {
+        width: 90%; /* Take more width on smaller screens */
+        margin: 5% auto; /* Keep margin centered */
+        padding: 15px;
+    }
+
+    .modal-title {
+        font-size: 1.2rem; /* Adjust font size for smaller screens */
+    }
+
+    /* Make modal details stack vertically for mobile devices */
+    .modal-detail {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 10px 0;
+    }
+
+    .modal-detail .label {
+        font-size: 1rem; /* Adjust label font size */
+    }
+
+    .modal-detail .value {
+        font-size: 1rem; /* Adjust value font size */
+    }
+
+    /* Make form inputs full width */
+    .form-control {
+        width: 100% !important;
+        margin-bottom: 10px;
+    }
+
+    /* Improve button size */
+    .modal-footer button {
+        width: 100%; /* Make buttons take full width on small screens */
+        margin-bottom: 10px;
+    }
+
+    .modal-footer {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+    }
+}
+
+/* Tablet and larger screens */
+@media (min-width: 768px) and (max-width: 991px) {
+    .modal-content {
+        width: 80%; /* Slightly less than full width on tablets */
+    }
+
+    .modal-title {
+        font-size: 1.3rem; /* Adjust font size */
+    }
+
+    .modal-detail {
+        flex-direction: row; /* Flex row for tablet view */
+        justify-content: space-between;
+    }
+
+    /* Adjust input width on tablet */
+    .form-control {
+        width: 48%; /* Slightly reduce input width for tablet */
+        margin-bottom: 10px;
+    }
+
+    .modal-footer button {
+        width: 48%; /* Adjust button width for tablets */
+        margin: 5px 0;
+    }
+}
+
+/* Desktop and large screens */
+@media (min-width: 992px) {
+    .modal-content {
+        width: 60%; /* Even less width on large screens */
+    }
+
+    .modal-title {
+        font-size: 1.5rem;
+    }
+
+    .modal-detail {
+        flex-direction: row; /* Flex row for larger screens */
+    }
+
+    .form-control {
+        width: 48%; /* Adjust form width on large screens */
+        margin-bottom: 10px;
+    }
+
+    .modal-footer button {
+        width: 48%; /* Adjust button width for large screens */
+        margin: 5px 0;
+    }
+}
+
+</style>
+
+<script>
+    function confirmDelete(clientId) {
+        const deleteForm = document.getElementById('deleteForm');
+        deleteForm.action = `/delete-client/${clientId}/`; // Update the form's action dynamically
+        showModal('deleteModal');
+    }
+    
+
+
+   
+</script>
+
+<!-- Modal Script -->
+<script>
+    function showModal(modalId) {
+        document.getElementById(modalId).style.display = "block";
+    }
+
+    function closeModal(modalId) {
+        document.getElementById(modalId).style.display = "none";
+    }
+</script>
+
+<!-- Add this to include the required FontAwesome icons -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<!-- jQuery (required for Bootstrap 4 modals) -->
+<!-- Bootstrap Bundle with Popper -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/js/bootstrap.bundle.min.js"></script>
+
+<script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+{% endblock %}

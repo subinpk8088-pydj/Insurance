@@ -1,0 +1,613 @@
+{% extends 'agent/agentbase.html' %}
+
+{% block title %}Admin - Manage Campaign{% endblock %}
+
+{% block content %}
+
+<div class="message-container" id="messages">
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert {% if message.tags %}alert-{{ message.tags }}{% else %}alert-info{% endif %} alert-dismissible slide-in d-flex align-items-center" role="alert">
+                <i class="alert-icon {% if message.tags == 'success' %}fas fa-check-circle text-success{% elif message.tags == 'error' %}fas fa-exclamation-circle text-danger{% else %}fas fa-info-circle text-info{% endif %}"></i>
+                <span class="flex-grow-1">{{ message }}</span>
+                <button type="button" class="btn-close ms-2" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+</div>
+<style>
+/* General form styles */
+.form-label {
+    display: block;
+    font-weight: 600;
+    margin: 10px 0; /* Equal margin on top and bottom */
+    text-align: left;
+    color: #f0f0f0; /* Lighter color to contrast against the dark background */
+}
+
+.form-control {
+    width: 100%;
+    padding: 10px; /* Increased padding for better usability */
+    font-size: 0.9rem; /* Slightly larger for readability */
+    border-radius: 6px; /* Softer corners */
+    border: 1px solid #bbb; /* Subtle border color */
+    box-sizing: border-box;
+    background-color: #ffffff; /* Lighter background for input fields */
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    margin: 10px 0; /* Equal margin on top and bottom */
+}
+
+.form-control:focus {
+    border-color: #5a54e2; /* Consistent with primary color */
+    box-shadow: 0 0 8px rgba(92, 84, 226, 0.3); /* Soft glow */
+    outline: none;
+}
+
+/* Textarea specific styles */
+textarea.form-control {
+    background-color: #f0f3f7; /* Slightly darker than form control */
+    resize: vertical; /* Allow vertical resize */
+}
+
+/* Row spacing */
+.row {
+    margin: 10px 0; /* Equal margin on top and bottom */
+}
+
+
+/* Error messages */
+.text-danger {
+    font-size: 0.8rem;
+    color: #d9534f; /* Improved red for accessibility */
+    margin-top: 5px;
+    font-weight: bold;
+}
+
+/* Buttons */
+.btn {
+    font-size: 1rem; /* Slightly larger for prominence */
+    padding: 12px 20px; /* Balanced padding */
+    border-radius: 6px;
+    transition: background-color 0.3s ease, transform 0.2s ease;
+    cursor: pointer;
+}
+
+.btn-primary {
+    background-color: #6c63ff;
+    border-color: #6c63ff;
+    color: #fff;
+}
+
+.btn-primary:hover {
+    background-color: #5a54e2;
+    border-color: #5a54e2;
+    transform: scale(1.05); /* Subtle enlargement */
+}
+
+button[type="button"] {
+    font-size: 0.9rem; /* More uniform font size */
+    padding: 12px 16px;
+    width: auto; /* Adjust to fit content */
+    margin: 0 5px; /* Add spacing between buttons */
+}
+
+/* Container adjustments */
+/* Adjust form container width */
+.container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 50vh; /* Ensures proper centering */
+    background: linear-gradient(135deg, #f6e3f0, #b8e1f0);
+
+
+ /* Soft background */
+    padding: 20px; /* Prevents edge cutoff on small screens */
+    max-width: 300px; /* Reduced total width */
+    margin: 0 auto; 
+    border: 2px solid #ffffff/* Center the container */
+}
+/* Form sections */
+.form-section {
+    display: none;
+    animation: fadeIn 0.5s ease-in-out;
+}
+
+.form-section.active {
+    display: block;
+}
+
+/* Form title */
+.text-center h2 {
+    color: #6c63ff;
+    margin-bottom: 24px;
+    font-weight: 700;
+    font-size: 2rem; /* Larger font for better visibility */
+}
+
+/* Navigation button focus */
+button[type="button"]:focus {
+    outline: none;
+    box-shadow: 0 0 4px rgba(92, 84, 226, 0.4);
+}
+    /* Animations */
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: scale(0.95);
+        }
+        to {
+            opacity: 1;
+            transform: scale(1);
+        }
+    }
+
+    @keyframes slideInUp {
+        from {
+            transform: translateY(20px);
+            opacity: 0;
+        }
+        to {
+            transform: translateY(0);
+            opacity: 1;
+        }
+    }
+
+    @keyframes bounceInDown {
+        0% {
+            transform: translateY(-1000px);
+        }
+        60% {
+            transform: translateY(30px);
+        }
+        80% {
+            transform: translateY(-10px);
+        }
+        100% {
+            transform: translateY(0);
+        }
+    }
+</style>
+
+    
+
+<!-- Alert section for displaying success and other messages -->
+<!-- Add this to include the required FontAwesome icons -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<!-- jQuery (required for Bootstrap 4 modals) -->
+<!-- Bootstrap Bundle with Popper -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/js/bootstrap.bundle.min.js"></script>
+
+<script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+<div class="main-content">
+          
+
+            
+    <!-- Your form or content goes here -->
+    <div class="container my-4 d-flex justify-content-center">
+        <div class="form-container" style="width: 100%; max-width: 900px;">
+            <h2 class="animated-heading" >Add New Client</h2>
+            
+<style>
+    /* Styling the title container */
+    .animated-heading {
+        font-family: 'Arial', sans-serif;
+        font-size: 2.5rem;
+        font-weight: bold;
+        text-align: center;
+        color: #007bff;
+        text-shadow: 2px 2px 5px rgba(0, 0, 0, 0.2),
+                     -2px -2px 5px rgba(255, 255, 255, 0.5);
+        background: linear-gradient(135deg, #007bff, #00c6ff);
+        background-clip: text;
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        margin-bottom: 2rem;
+        padding: 10px;
+        animation: float-pulse 3s infinite ease-in-out; /* Floating & Pulsing Animation */
+    }
+
+    /* Animation for floating and pulsing effect */
+    @keyframes float-pulse {
+        0%, 100% {
+            transform: translateY(0);
+            text-shadow: 2px 2px 5px rgba(0, 0, 0, 0.2),
+                         -2px -2px 5px rgba(255, 255, 255, 0.5);
+        }
+        50% {
+            transform: translateY(-8px);
+            text-shadow: 4px 4px 10px rgba(0, 0, 0, 0.4),
+                         -4px -4px 10px rgba(255, 255, 255, 0.8);
+        }
+    }
+</style>
+
+            {% if form.errors %}
+            <ul class="text-danger">
+                {% for field, errors in form.errors.items %}
+                    {% for error in errors %}
+                        <li>{{ field }}: {{ error }}</li>
+                    {% endfor %}
+                {% endfor %}
+            </ul>
+        {% endif %}
+        <style>
+            .text-white {
+                color: #000000; /* Ensures white text */
+                text-align: center; /* Centers the text horizontally */
+                margin-bottom: 20px; /* Adds spacing below the heading */
+            }
+            
+        </style>
+            <form id="clientForm"  method="POST" enctype="multipart/form-data">
+                {% csrf_token %}
+                
+                <!-- Basic Details Section -->
+                <div class="form-section active" id="basic-details">
+                    <h4 class="text-dark text-center">Basic Details</h4>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <label for="name" class="form-label text-dark text-center">Full Name</label>
+                            <input type="text" id="name" name="name" class="form-control" placeholder="Enter Full Name" value="{{ form.name.value|default:'' }}" required>
+                            {% if form.name.errors %}
+                                <div class="text-danger">{{ form.name.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label for="phone" class="form-label text-dark text-center">Phone Number</label>
+                            <input type="text" id="phone" name="phone" class="form-control" placeholder="Enter Phone Number" value="{{ form.phone.value|default:'' }}" required>
+                            {% if form.phone.errors %}
+                                <div class="text-danger">{{ form.phone.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label for="address" class="form-label text-dark text-center">Address</label>
+                            <input type="text" id="address" name="address" class="form-control" placeholder="Enter Address" value="{{ form.address.value|default:'' }}" required>
+                            {% if form.address.errors %}
+                                <div class="text-danger">{{ form.address.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label for="age" class="form-label text-dark text-center">Age</label>
+                            <input type="number" id="age" name="age" class="form-control" placeholder="Enter Age" value="{{ form.age.value|default:'' }}" required>
+                            {% if form.age.errors %}
+                                <div class="text-danger">{{ form.age.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label for="dob" class="form-label text-dark text-center">Date of Birth</label>
+                            <input type="date" id="dob" name="dob" class="form-control" value="{{ form.dob.value|default:'' }}" required>
+                            {% if form.dob.errors %}
+                                <div class="text-danger">{{ form.dob.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label for="profession" class="form-label text-dark text-center">Profession</label>
+                            <input type="text" id="profession" name="profession" class="form-control" placeholder="Enter Profession" value="{{ form.profession.value|default:'' }}" required>
+                            {% if form.profession.errors %}
+                                <div class="text-danger">{{ form.profession.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="text-center mt-4">
+                        <button type="button" class="btn btn-primary" style="font-size: 0.8rem; padding: 10px 12px; width: 230px;" onclick="nextSection('basic-details', 'additional-details')">Next</button>
+                    </div>
+                </div>
+
+                <div class="form-section" id="additional-details">
+                    <h4 class="text-dark text-center">Additional Details</h4>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <label for="qualification" class="form-label text-dark text-center">Qualification</label>
+                            <input type="text" id="qualification" name="qualification" class="form-control" placeholder="Enter Qualification" value="{{ form.qualification.value|default:'' }}" required>
+                            {% if form.qualification.errors %}
+                                <div class="text-danger">{{ form.qualification.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label for="annual_income" class="form-label text-dark text-center">Annual Income</label>
+                            <input type="text" id="annual_income" name="annual_income" class="form-control" placeholder="Enter Annual Income" value="{{ form.annual_income.value|default:'' }}" required>
+                            {% if form.annual_income.errors %}
+                                <div class="text-danger">{{ form.annual_income.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label for="aadhar_card" class="form-label text-dark text-center">Aadhar Card Number</label>
+                            <input type="text" id="aadhar_card" name="aadhar_card" class="form-control" placeholder="Enter Aadhar Card Number" value="{{ form.aadhar_card.value|default:'' }}" required>
+                            <div id="aadhar_card_error" class="text-danger" style="display: none;">Invalid Aadhar Card Number</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="pan_card" class="form-label text-dark text-center">PAN Card Number</label>
+                            <input 
+                                type="text" 
+                                id="pan_card" 
+                                name="pan_card" 
+                                class="form-control" 
+                                placeholder="Enter PAN Card Number" 
+                                value="{{ form.pan_card.value|default:'' }}" 
+                                required>
+                            <div id="pan_card_error" class="text-danger" style="display: none;">Invalid PAN Card Number</div>
+                            <div id="pan_card_exists_error" class="text-danger" style="display: none;">PAN Card already exists</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="income_level" class="form-label text-dark text-center">Income Level</label>
+                            <input type="text" id="income_level" name="income_level" class="form-control" placeholder="Enter Income Level" value="{{ form.income_level.value|default:'' }}" required>
+                            {% if form.income_level.errors %}
+                                <div class="text-danger">{{ form.income_level.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label for="email" class="form-label text-dark text-center">Email</label>
+                            <input type="email" id="email" name="email" class="form-control" placeholder="Enter Email" value="{{ form.email.value|default:'' }}" required>
+                            <div id="email_error" class="text-danger" style="display: none;">Invalid Email Address</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="marital_status" class="form-label text-dark text-center">Marital Status</label>
+                            <select id="marital_status" name="marital_status" class="form-control" required>
+                                <option value="single" {% if form.marital_status.value == 'single' %}selected{% endif %}>Single</option>
+                                <option value="married" {% if form.marital_status.value == 'married' %}selected{% endif %}>Married</option>
+                                <option value="divorced" {% if form.marital_status.value == 'divorced' %}selected{% endif %}>Divorced</option>
+                            </select>
+                            {% if form.marital_status.errors %}
+                                <div class="text-danger">{{ form.marital_status.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        <!-- New Section: Preferred Communication Method -->
+                        <div class="col-md-6">
+                            <label for="preferred_communication" class="form-label text-dark text-center">Preferred Communication Method</label>
+                            <select id="preferred_communication" name="preferred_communication" class="form-control" required>
+                                <option value="email" {% if form.preferred_communication.value == 'email' %}selected{% endif %}>Email</option>
+                                <option value="phone" {% if form.preferred_communication.value == 'phone' %}selected{% endif %}>Phone</option>
+                                <option value="sms" {% if form.preferred_communication.value == 'sms' %}selected{% endif %}>SMS</option>
+                                <option value="in_person" {% if form.preferred_communication.value == 'in_person' %}selected{% endif %}>In Person</option>
+                            </select>
+                            {% if form.preferred_communication.errors %}
+                                <div class="text-danger">{{ form.preferred_communication.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="text-center mt-4" style="display: flex; justify-content: space-between; align-items: center;">
+                        <button type="button" class="btn btn-secondary" style="font-size: 0.8rem; padding: 10px 12px; width: 130px;" onclick="prevSection('additional-details', 'basic-details')">Previous</button>
+                        <button type="button" class="btn btn-primary" style="font-size: 0.8rem; padding: 10px 12px; width: 130px;" onclick="nextSection('additional-details', 'preferences')">Next</button>
+                    </div>
+                </div>
+              <!-- Customer Preferences Section -->
+<div class="form-section" id="preferences">
+<h4 class="text-dark text-center">Customer Preferences</h4>
+<div class="row">
+<!-- Existing form fields -->
+<div class="col-md-6">
+    <label for="source_of_info" class="form-label text-dark text-center">Source of Information</label>
+    <input type="text" id="source_of_info" name="source_of_info" class="form-control" placeholder="Enter Source of Information" value="{{ form.source_of_info.value|default:'' }}" required>
+    {% if form.source_of_info.errors %}
+        <div class="text-danger">{{ form.source_of_info.errors.0 }}</div>
+    {% endif %}
+</div>
+<div class="col-md-6">
+    <label for="preferred_contact_time" class="form-label text-dark text-center">Preferred Contact Time</label>
+    <input type="time" id="preferred_contact_time" name="preferred_contact_time" class="form-control" value="{{ form.preferred_contact_time.value|default:'' }}" required>
+    {% if form.preferred_contact_time.errors %}
+        <div class="text-danger">{{ form.preferred_contact_time.errors.0 }}</div>
+    {% endif %}
+</div>
+<div class="col-md-6">
+    <label for="interests" class="form-label text-dark text-center">Interests</label>
+    <input type="text" id="interests" name="interests" class="form-control" placeholder="Enter Interests" value="{{ form.interests.value|default:'' }}" required>
+    {% if form.interests.errors %}
+        <div class="text-danger">{{ form.interests.errors.0 }}</div>
+    {% endif %}
+</div>
+<div class="col-md-6">
+    <label for="remarks" class="form-label text-dark text-center">Remarks</label>
+    <textarea id="remarks" name="remarks" class="form-control" placeholder="Enter Remarks" rows="3">{{ form.remarks.value|default:'' }}</textarea>
+    {% if form.remarks.errors %}
+        <div class="text-danger">{{ form.remarks.errors.0 }}</div>
+    {% endif %}
+</div>
+
+<!-- New fields added below -->
+<div class="col-md-6">
+    <label for="willingness_to_purchase" class="form-label text-dark text-center">Willingness to Purchase Insurance</label>
+    <select id="willingness_to_purchase" name="willingness_to_purchase" class="form-control" required>
+        <option value="yes" {% if form.willingness_to_purchase.value == 'yes' %}selected{% endif %}>Yes</option>
+        <option value="no" {% if form.willingness_to_purchase.value == 'no' %}selected{% endif %}>No</option>
+    </select>
+</div>
+
+<div class="col-md-6">
+    <label for="willingness_to_share" class="form-label text-dark text-center">Willingness to Share</label>
+    <select id="willingness_to_share" name="willingness_to_share" class="form-control" required>
+        <option value="yes" {% if form.willingness_to_share.value == 'yes' %}selected{% endif %}>Yes</option>
+        <option value="no" {% if form.willingness_to_share.value == 'no' %}selected{% endif %}>No</option>
+    </select>
+</div>
+
+<div class="col-md-6">
+    <label for="customer_satisfaction" class="form-label text-dark text-center">Customer Satisfaction</label>
+    <select id="customer_satisfaction" name="customer_satisfaction" class="form-select" required>
+        <option value="">Select Customer Satisfaction Rating</option>
+        <option value="20" {% if form.customer_satisfaction.value == '20' %}selected{% endif %}>20%</option>
+        <option value="50" {% if form.customer_satisfaction.value == '50' %}selected{% endif %}>50%</option>
+        <option value="80" {% if form.customer_satisfaction.value == '80' %}selected{% endif %}>80%</option>
+        <option value="100" {% if form.customer_satisfaction.value == '100' %}selected{% endif %}>100%</option>
+    </select>
+</div>
+
+<div class="col-md-6">
+    <label for="claim_satisfaction" class="form-label text-dark text-center">Claim Satisfaction</label>
+    <select id="claim_satisfaction" name="claim_satisfaction" class="form-select" required>
+        <option value="">Select Claim Satisfaction Rating</option>
+        <option value="20" {% if form.claim_satisfaction.value == '20' %}selected{% endif %}>20%</option>
+        <option value="50" {% if form.claim_satisfaction.value == '50' %}selected{% endif %}>50%</option>
+        <option value="80" {% if form.claim_satisfaction.value == '80' %}selected{% endif %}>80%</option>
+        <option value="100" {% if form.claim_satisfaction.value == '100' %}selected{% endif %}>100%</option>
+    </select>
+</div>
+
+<div class="col-md-6">
+    <label for="existing_company_name" class="form-label text-dark text-center">Existing Company Name</label>
+    <input type="text" id="existing_company_name" name="existing_company_name" class="form-control" placeholder="Enter Existing Company Name" value="{{ form.existing_company_name.value|default:'' }}">
+</div>
+
+<!-- New photo upload field -->
+<div class="col-md-6">
+    <label for="profilePhoto" class="form-label text-dark text-center">Profile Photo</label>
+    <input type="file" name="profile_photo" id="profilePhoto" class="form-control" accept="image/*">
+    <small class=" text-dark text-center">Upload a profile picture (JPG, PNG, GIF).</small>
+
+    <!-- Error message container -->
+    <div id="profilePhotoError" class="text-danger" style="display: none;">Please upload a profile photo before submitting.</div>
+</div>
+</div>
+
+<!-- Buttons only in this section -->
+<div class="text-center mt-4" style="display: flex; justify-content: space-between; align-items: center;">
+<button type="button" class="btn btn-secondary" style="font-size: 0.8rem; padding: 10px 12px; width: 130px;" onclick="prevSection('preferences', 'additional-details')">Previous</button>
+<button type="submit" class="btn btn-success" style="font-size: 0.8rem; padding: 10px 12px; width: 130px;">Submit</button>
+</div>
+</div>
+
+            </form>
+        </div>
+    </div>
+</div>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const panCardField = document.getElementById('pan_card');
+        const panCardError = document.getElementById('pan_card_error');
+        const panCardExistsError = document.getElementById('pan_card_exists_error');
+    
+        // Validate PAN Card format
+        panCardField.addEventListener('input', function() {
+            const panPattern = /^[A-Z]{5}[0-9]{4}[A-Z]{1}$/;
+            if (!panPattern.test(panCardField.value)) {
+                panCardError.style.display = 'block';
+            } else {
+                panCardError.style.display = 'none';
+            }
+        });
+    
+        // Check if PAN Card exists
+        panCardField.addEventListener('blur', function() {
+            const panCardValue = panCardField.value;
+    
+            // Simulate an API call or backend validation
+            fetch('/validate-pan-card/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': '{{ csrf_token }}'
+                },
+                body: JSON.stringify({ pan_card: panCardValue })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.exists) {
+                    panCardExistsError.style.display = 'block';
+                } else {
+                    panCardExistsError.style.display = 'none';
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+            });
+        });
+    });
+    </script>
+<!-- JavaScript for real-time validation -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+const emailField = document.getElementById('email');
+const aadharCardField = document.getElementById('aadhar_card');
+const panCardField = document.getElementById('pan_card');
+const emailError = document.getElementById('email_error');
+const aadharCardError = document.getElementById('aadhar_card_error');
+const panCardError = document.getElementById('pan_card_error');
+
+// Validate email format
+emailField.addEventListener('input', function() {
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailPattern.test(emailField.value)) {
+        emailError.style.display = 'block';
+    } else {
+        emailError.style.display = 'none';
+    }
+});
+
+// Validate Aadhar card number (assuming 12 digits)
+aadharCardField.addEventListener('input', function() {
+    const aadharPattern = /^[0-9]{12}$/;
+    if (!aadharPattern.test(aadharCardField.value)) {
+        aadharCardError.style.display = 'block';
+    } else {
+        aadharCardError.style.display = 'none';
+    }
+});
+});
+</script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+const phoneInput = document.getElementById('phone');
+const errorDiv = document.createElement('div');
+errorDiv.className = 'text-danger';
+phoneInput.parentNode.appendChild(errorDiv);
+
+phoneInput.addEventListener('input', function () {
+const phoneValue = phoneInput.value;
+
+// Check for minimum length
+if (phoneValue.length < 10) {
+    errorDiv.textContent = 'Phone number must be at least 10 digits.';
+    phoneInput.classList.add('is-invalid');
+} else {
+    errorDiv.textContent = '';
+    phoneInput.classList.remove('is-invalid');
+}
+
+// AJAX request to check if the phone number is already registered
+if (phoneValue.length >= 10) {
+    fetch('/validate-phone/', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value,
+        },
+        body: JSON.stringify({ phone: phoneValue }),
+    })
+        .then((response) => response.json())
+        .then((data) => {
+            if (data.exists) {
+                errorDiv.textContent = 'This phone number is already registered.';
+                phoneInput.classList.add('is-invalid');
+            } else {
+                errorDiv.textContent = '';
+                phoneInput.classList.remove('is-invalid');
+            }
+        });
+}
+});
+});
+
+</script> 
+
+<!-- Add this JavaScript code to handle form section transitions -->
+<script>
+    function nextSection(currentSection, nextSection) {
+        // Hide current section
+        document.getElementById(currentSection).classList.remove('active');
+        // Show next section
+        document.getElementById(nextSection).classList.add('active');
+    }
+
+    function prevSection(currentSection, prevSection) {
+        // Hide current section
+        document.getElementById(currentSection).classList.remove('active');
+        // Show previous section
+        document.getElementById(prevSection).classList.add('active');
+    }
+</script>
+
+{% endblock %}

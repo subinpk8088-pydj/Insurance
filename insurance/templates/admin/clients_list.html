@@ -1,0 +1,417 @@
+{% extends 'admin/adminbase.html' %}
+
+
+
+{% block content %}
+
+<div class="container mt-4">
+    <h2 class="animated-heading">Clients</h2>
+
+    {% if clients %}
+    <div class="row">
+        {% for client in clients %}
+        <div class="col-12 col-md-6 col-lg-4 mb-4">
+            <div class="card" style="background: linear-gradient(135deg, #f6e3f0, #b8e1f0);">
+                <!-- Profile Photo Section -->
+                {% if client.profile_photo %}
+                <img 
+                    src="{{ client.profile_photo.url }}" 
+                    alt="Profile Photo" 
+                    class="profile-img img-fluid" style="max-height: 200px; object-fit: cover;">
+                {% else %}
+                <div class="profile-img">
+                    <i class="fas fa-user-circle" style="font-size: 80px; color: #fff;"></i>
+                </div>
+                {% endif %}
+                
+                <div class="card-body">
+                    <h5 class="card-title text-center text-dark" style="font-weight: bold; font-size: 1.25rem;">{{ client.name }}</h5>
+                    <p class="card-text text-center text-dark" style="font-size: 1rem;">{{ client.profession }}</p>
+                    <!-- More Details Button -->
+                    <button class="btn-details" onclick="showModal('modal{{ client.id }}')" style="width: 100%; margin-top: 10px; background-color: #007bff; color: white; border: none; padding: 10px; border-radius: 5px; cursor: pointer;">
+                        More Details
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal for more client details -->
+        <div id="modal{{ client.id }}" class="modal" style="display:none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.7); z-index: 9999;">
+            <div class="modal-content" style="background: linear-gradient(135deg, #f6e3f0, #b8e1f0); padding: 20px; border-radius: 15px; width: 90%; max-width: 800px; margin: 100px auto;">
+                <span class="close" onclick="closeModal('modal{{ client.id }}')" style="color: #fb0000; font-size: 2rem; cursor: pointer; transition: color 0.3s ease;">
+                    &times;
+                </span>
+
+                <h3 class="animated-heading" style="text-align: center; font-size: 1.5rem; margin-bottom: 20px;">Details of {{ client.name }}</h3>
+                
+                <table class="client-details-table" style="background: linear-gradient(135deg, #f6e3f0, #b8e1f0); width: 100%; border-spacing: 15px;">
+                    <thead>
+                        <tr>
+                            <th colspan="2" style="text-align: left; font-size: 1.2em; color: #333; padding: 10px 0;">Basic Details</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Profile Photo Section -->
+                        <tr>
+                            <td colspan="2" style="text-align: center; margin-bottom: 20px;">
+                                {% if client.profile_photo %}
+                                    <img src="{{ client.profile_photo.url }}" alt="Profile Photo" class="profile-photo img-fluid" style="width: 150px; height: 150px; border-radius: 50%; object-fit: cover;">
+                                {% else %}
+                                    <div class="profile-photo" style="width: 150px; height: 150px; border-radius: 50%; background-color: #e0e0e0; display: flex; justify-content: center; align-items: center;">
+                                        <i class="fas fa-user-circle" style="font-size: 80px; color: #fff;"></i>
+                                    </div>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>👤 Name</th>
+                            <td>{{ client.name }}</td>
+                        </tr>
+                        <tr>
+                            <th>💼 Profession</th>
+                            <td>{{ client.profession }}</td>
+                        </tr>
+                        <tr>
+                            <th>📅 Date of Birth</th>
+                            <td>{{ client.dob|date:"M d, Y" }}</td>
+                        </tr>
+                        <tr>
+                            <th>🏡 Marital Status</th>
+                            <td>{{ client.marital_status }}</td>
+                        </tr>
+                    </tbody>
+
+                    <thead>
+                        <tr>
+                            <th colspan="2" style="text-align: left; font-size: 1.2em; color: #333; padding: 10px 0;">Contact Details</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <th>📞 Phone</th>
+                            <td>{{ client.phone }}</td>
+                        </tr>
+                        <tr>
+                            <th>✉️ Email</th>
+                            <td>{{ client.email }}</td>
+                        </tr>
+                        <tr>
+                            <th>📍 Address</th>
+                            <td>{{ client.address }}</td>
+                        </tr>
+                        <tr>
+                            <th>⏱ Preferred Contact Time</th>
+                            <td>{{ client.preferred_contact_time|default:"Not provided" }}</td>
+                        </tr>
+                    </tbody>
+
+                    <thead>
+                        <tr>
+                            <th colspan="2" style="text-align: left; font-size: 1.2em; color: #333; padding: 10px 0;">Additional Details</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <th>🎓 Qualification</th>
+                            <td>{{ client.qualification }}</td>
+                        </tr>
+                        <tr>
+                            <th>💵 Annual Income</th>
+                            <td>{{ client.annual_income }}</td>
+                        </tr>
+                        <tr>
+                            <th>📇 Aadhar Card</th>
+                            <td>{{ client.aadhar_card }}</td>
+                        </tr>
+                        <tr>
+                            <th>🪪 PAN Card</th>
+                            <td>{{ client.pan_card }}</td>
+                        </tr>
+                        <tr>
+                            <th>💡 Interests</th>
+                            <td>{{ client.interests|default:"Not provided" }}</td>
+                        </tr>
+                        <tr>
+                            <th>🖊️ Remarks</th>
+                            <td>{{ client.remarks|default:"No remarks" }}</td>
+                        </tr>
+                        <tr>
+                            <th>🛒 Willingness to Purchase Insurance</th>
+                            <td>{{ client.willingness_to_purchase }}</td>
+                        </tr>
+                        <tr>
+                            <th>💬 Willingness to Share</th>
+                            <td>{{ client.willingness_to_share }}</td>
+                        </tr>
+                        <tr>
+                            <th>📊 Customer Satisfaction</th>
+                            <td>{{ client.customer_satisfaction }}%</td>
+                        </tr>
+                        <tr>
+                            <th>💯 Claim Satisfaction</th>
+                            <td>{{ client.claim_satisfaction }}%</td>
+                        </tr>
+                        <tr>
+                            <th>🏢 Existing Company Name</th>
+                            <td>{{ client.existing_company_name|default:"Not provided" }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+        <p class="text-center text-muted">No clients found for this campaign.</p>
+    {% endif %}
+
+    <div class="text-center mt-4">
+        <!-- Back to Campaigns Button -->
+        <a href="{% url 'view_campaign' %}" class="btn btn-primary">Back to Campaigns</a>
+    </div>
+</div>
+
+<!-- Modal Scripts -->
+<script>
+    function showModal(modalId) {
+        document.getElementById(modalId).style.display = "block";
+    }
+
+    function closeModal(modalId) {
+        document.getElementById(modalId).style.display = "none";
+    }
+</script>
+
+<!-- Bootstrap CSS -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+<style>
+    /* General Styles */
+    h2.campaign-title {
+        margin-top: 20px;
+        font-size: 28px;
+        font-weight: bold;
+        color: #007bff;
+        text-align: center;
+    }
+    
+   /* General Styles */
+.card-container {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 20px;
+    padding: 20px;
+}
+
+/* Individual Card */
+.card {
+    background: linear-gradient(135deg, #f6e3f0, #b8e1f0);
+    border-radius: 12px;
+    width: 280px; /* Fixed width */
+    text-align: center;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    padding: 20px;
+    color: #ffffff;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+/* Adjust image alignment */
+.card img {
+    border-radius: 50%;
+    width: 100px;
+    height: 100px;
+    object-fit: cover;
+    margin: 0 auto 15px;
+    display: block;
+}
+
+/* Title and Button Adjustments */
+.card h3 {
+    font-size: 20px;
+    font-weight: bold;
+    margin-bottom: 10px;
+}
+
+.card p {
+    font-size: 14px;
+    margin-bottom: 8px;
+    color: #dfe4ea;
+}
+
+.card button {
+    background-color: #007bff;
+    color: #ffffff;
+    border: none;
+    border-radius: 5px;
+    padding: 10px 20px;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 10px;
+    transition: background-color 0.3s ease;
+}
+
+.card button:hover {
+    background-color: #0056b3;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .card-container {
+        justify-content: center; /* Center cards on small screens */
+        flex-direction: column;  /* Stack cards vertically */
+        align-items: center;
+    }
+
+    .card {
+        width: 100%;           /* Make cards take up the full width */
+        max-width: 320px;      /* Restrict the width to a max value */
+    }
+}
+
+/* Modal Styles */
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+}
+
+.modal-content {
+    background-color: #000000;
+    margin: 10% auto;
+    padding: 20px;
+    border-radius: 10px;
+    width: 80%;
+    max-width: 600px;
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+    overflow-y: auto; /* To handle longer content */
+}
+
+.modal-content h3 {
+    font-size: 22px;
+    font-weight: bold;
+    margin-bottom: 15px;
+}
+
+.modal-content table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.modal-content th, 
+.modal-content td {
+    text-align: left;
+    padding: 8px;
+    border-bottom: 1px solid #ddd;
+}
+
+.modal-content th {
+    color: #000000;
+    font-weight: bold;
+}
+
+.modal-content .close {
+    color: #333;
+    float: right;
+    font-size: 24px;
+    cursor: pointer;
+}
+
+.modal-content .close:hover {
+    color: #007bff;
+}
+
+/* Responsive Design for Modal */
+@media (max-width: 768px) {
+    .modal-content {
+        width: 90%; /* Make modal content width smaller on mobile */
+        margin: 15% auto; /* Adjust margin for better vertical alignment */
+        padding: 15px; /* Reduce padding for smaller screens */
+    }
+
+    .modal-content h3 {
+        font-size: 20px; /* Adjust heading font size for mobile */
+    }
+
+    .modal-content table {
+        font-size: 14px; /* Adjust table font size for readability on small screens */
+    }
+
+    .modal-content .close {
+        font-size: 20px; /* Smaller close button on mobile */
+    }
+}
+
+/* Additional media query for very small screens (e.g., below 480px) */
+@media (max-width: 480px) {
+    .modal-content {
+        width: 95%; /* Even smaller width on very small screens */
+        margin: 20% auto; /* Adjust margin for smaller screens */
+    }
+
+    .modal-content h3 {
+        font-size: 18px; /* Further reduce heading font size */
+    }
+
+    .modal-content table {
+        font-size: 12px; /* Reduce table font size */
+    }
+
+    .modal-content .close {
+        font-size: 18px; /* Even smaller close button */
+    }
+}
+
+.no-clients-message {
+    font-size: 18px;
+    color: #666;
+    margin-top: 50px;
+}
+
+.client-details-table {
+    background: linear-gradient(90deg, #0066cc, #0099ff);
+}
+
+/* Animated Heading Styles */
+.animated-heading {
+    font-family: 'Arial', sans-serif;
+    font-size: 2.5rem;
+    font-weight: bold;
+    text-align: center;
+    color: #007bff;
+    text-shadow: 2px 2px 5px rgba(0, 0, 0, 0.2), 
+                 -2px -2px 5px rgba(255, 255, 255, 0.5);
+    background: linear-gradient(135deg, #007bff, #00c6ff);
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 2rem;
+    padding: 10px;
+    animation: float-pulse 3s infinite ease-in-out;
+}
+
+@keyframes float-pulse {
+    0%, 100% {
+        transform: translateY(0);
+        text-shadow: 2px 2px 5px rgba(0, 0, 0, 0.2), 
+                     -2px -2px 5px rgba(255, 255, 255, 0.5);
+    }
+    50% {
+        transform: translateY(-8px);
+        text-shadow: 4px 4px 10px rgba(0, 0, 0, 0.4), 
+                     -4px -4px 10px rgba(255, 255, 255, 0.8);
+    }
+}
+
+</style>
+
+{% endblock %}

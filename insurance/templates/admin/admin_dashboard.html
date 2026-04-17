@@ -1,0 +1,250 @@
+{% extends 'admin/adminbase.html' %}
+
+{% block content %}
+<br><br>
+<div class="main-dashboard container my-5">
+  <!-- Header Section -->
+  <div class="row mb-4 text-center" style="padding: 2rem;">
+    <div class="col">
+      <h1 class="dashboard-title">Welcome to the Admin Dashboard</h1>
+      <p class="dashboard-subtitle">Analyze key metrics and explore customer insights</p>
+    </div>
+  </div>
+
+  <!-- Second Row with Vertical Contents -->
+  <div class="row mb-5">
+    <div class="col-md-4" style="padding: 1rem;">
+      <div class="text-card shadow-sm p-4">
+        <h5 class="text-card-title">Quarterly Goals</h5>
+        <p class="text-card-content">
+          Focus on expanding customer base by 20% and achieving revenue targets through optimized marketing campaigns.
+        </p>
+      </div>
+    </div>
+    <div class="col-md-4" style="padding: 1rem;">
+      <div class="text-card shadow-sm p-4">
+        <h5 class="text-card-title">Upcoming Campaigns</h5>
+        <p class="text-card-content">
+          Prepare for the launch of our premium insurance packages, ensuring maximum customer engagement and satisfaction.
+        </p>
+      </div>
+    </div>
+    <div class="col-md-4" style="padding: 1rem;">
+      <div class="text-card shadow-sm p-4">
+        <h5 class="text-card-title">Performance Highlights</h5>
+        <p class="text-card-content">
+          Our customer retention rate increased by 15% last month, demonstrating trust in our services and satisfaction.
+        </p>
+      </div>
+    </div>
+  </div>
+
+<!-- Insurance Company Charts Section -->
+<!-- Insurance Company Charts Section -->
+<div class="row mb-5">
+  <!-- Revenue by Quarter -->
+  <div class="col-md-6 mb-4 px-3">
+    <h5 class="chart-title text-center text-dark">Revenue by Quarter</h5>
+    <canvas id="revenueChart" class="chart-canvas" style="width:100%; height:250px; border: 2px solid #fff; border-radius: 5px;"></canvas>
+  </div>
+  
+  <!-- Customer Growth -->
+  <div class="col-md-6 mb-4 px-3">
+    <h5 class="chart-title text-center text-dark">Customer Growth</h5>
+    <canvas id="growthChart" class="chart-canvas" style="width:100%; height:250px; border: 2px solid #fff; border-radius: 5px;"></canvas>
+  </div>
+  
+  <!-- New Bar Chart: Sales by Region -->
+  <div class="col-md-6 mb-4 px-3">
+    <h5 class="chart-title text-center text-dark">Sales by Region</h5>
+    <canvas id="newChart" class="chart-canvas" style="width:100%; height:250px; border: 2px solid #fff; border-radius: 5px;"></canvas>
+  </div>
+  
+  <!-- Claim Processing Time -->
+  <div class="col-md-6 mb-4 px-3">
+    <h5 class="chart-title text-center text-dark">Claim Processing Time</h5>
+    <canvas id="claimProcessingChart" class="chart-canvas" style="width:100%; height:250px; border: 2px solid #fff; border-radius: 5px;"></canvas>
+  </div>
+</div>
+
+
+
+
+  <!-- Testimonials Section -->
+  <div class="row text-center mb-5" style="padding: 1rem;">
+    <h3 class="testimonial-title dark">Customer Testimonials</h3>
+    <div class="col-md-4" style="padding: 1rem;">
+      <blockquote class="testimonial-card">
+        <p>"The support team was incredibly helpful. Highly recommend this service!"</p>
+        <footer class="blockquote-footer">- Alex Williams</footer>
+      </blockquote>
+    </div>
+    <div class="col-md-4" style="padding: 1rem;">
+      <blockquote class="testimonial-card">
+        <p>"A seamless experience from start to finish. Great coverage options!"</p>
+        <footer class="blockquote-footer">- Maria Gonzalez</footer>
+      </blockquote>
+    </div>
+    <div class="col-md-4" style="padding: 1rem;">
+      <blockquote class="testimonial-card">
+        <p>"The claim process was quick and hassle-free. Excellent service!"</p>
+        <footer class="blockquote-footer">- David Brown</footer>
+      </blockquote>
+    </div>
+  </div>
+</div>
+
+<style>
+/* Container Styling */
+.main-dashboard {
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+/* Header Section */
+.dashboard-title {
+    font-size: 2.5rem;
+    font-weight: bold;
+    color: #fff;
+}
+
+.dashboard-subtitle {
+    font-size: 1.2rem;
+    color: #ccc;
+}
+
+/* Background Color for Header Section */
+.row.mb-4 {
+    background-color: #003366; /* Dark Blue */
+    padding: 2rem;
+}
+
+/* Text Card Styling */
+.text-card {
+    background-color: #003366; /* Dark Blue */
+    border-radius: 8px;
+    border: 1px solid #ddd;
+    text-align: center;
+    color: #fff;
+}
+
+.text-card-title {
+    font-size: 1.25rem;
+    font-weight: bold;
+}
+
+.text-card-content {
+    font-size: 0.9rem;
+    color: #ccc;
+    margin-top: 0.5rem;
+}
+
+/* Testimonials Section */
+.testimonial-title {
+    font-size: 1.8rem;
+    font-weight: bold;
+    margin-bottom: 2rem;
+    color: #003366; /* Dark Blue */
+}
+
+.testimonial-card {
+    background-color: #f7f7f7;
+    padding: 1.5rem;
+    border-radius: 10px;
+    font-style: italic;
+    border: 1px solid #ddd;
+}
+
+
+/* Responsive Padding */
+@media (max-width: 768px) {
+    .px-3 {
+        padding: 1rem !important;
+    }
+}
+</style>
+
+<!-- Bootstrap CSS -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<!-- Bootstrap Bundle with Popper -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- Chart.js Library -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+  // Revenue by Quarter Chart
+  const revenueChartCtx = document.getElementById('revenueChart').getContext('2d');
+  new Chart(revenueChartCtx, {
+    type: 'bar',
+    data: {
+        labels: ['Q1', 'Q2', 'Q3', 'Q4'],
+        datasets: [{
+            label: 'Revenue',
+            data: [12000, 19000, 30000, 50000],
+            backgroundColor: '#003366',
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: { legend: { position: 'top' } }
+    }
+  });
+
+  // Customer Growth Chart
+  const growthChartCtx = document.getElementById('growthChart').getContext('2d');
+  new Chart(growthChartCtx, {
+    type: 'line',
+    data: {
+        labels: ['Jan', 'Feb', 'Mar', 'Apr'],
+        datasets: [{
+            label: 'Customer Growth',
+            data: [30, 45, 60, 80],
+            borderColor: '#003366',
+            tension: 0.3,
+        }]
+    },
+    options: { responsive: true }
+  });
+
+  // New Bar Chart (Replacing the Pie Chart)
+  const newChartCtx = document.getElementById('newChart').getContext('2d');
+  new Chart(newChartCtx, {
+    type: 'bar',  // This is now a bar chart
+    data: {
+        labels: ['Region 1', 'Region 2', 'Region 3', 'Region 4'],
+        datasets: [{
+            label: 'Sales by Region',
+            data: [50, 30, 70, 90],
+            backgroundColor: ['#003366', '#1E90FF', '#87CEEB', '#00BFFF'],
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: { legend: { position: 'top' } }
+    }
+  });
+
+  // Claim Processing Time Chart
+  const claimProcessingChartCtx = document.getElementById('claimProcessingChart').getContext('2d');
+  new Chart(claimProcessingChartCtx, {
+    type: 'bar',
+    data: {
+        labels: ['1 Day', '2-3 Days', '1 Week', '2+ Weeks'],
+        datasets: [{
+            label: 'Processing Time',
+            data: [50, 30, 15, 5],
+            backgroundColor: ['#87CEEB', '#1E90FF', '#003366', '#00BFFF']
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: { legend: { position: 'top' } }
+    }
+  });
+</script>
+
+  
+{% endblock %}

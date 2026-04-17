@@ -1,0 +1,166 @@
+{% extends 'agent/agentbase.html' %}
+{% block title %}Admin - Manage Campaign{% endblock %}
+{% block content %}
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/css/bootstrap.min.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<div class="container mt-5">
+    <h1 class="text-center animated-heading">Empower Your Journey: Agent Command Center</h1>
+
+        <!-- Chart Section -->
+        <div class="row mt-5">
+          <div class="col-md-6">
+              <h3 class="text-center text-dark">Performance Overview</h3>
+              <canvas id="performanceChart1" height="100"></canvas>
+          </div>
+          <div class="col-md-6">
+              <h3 class="text-center text-dark">Campaign Success Rate</h3>
+              <canvas id="performanceChart2" height="100"></canvas>
+          </div>
+      </div>
+
+<br><br>
+
+<div class="container" style="background: linear-gradient(135deg, #f6e3f0, #b8e1f0) ; padding: 20px; border-radius: 10px;">
+
+  <!-- Dashboard Cards -->
+  <div class="row mb-4 g-3" >
+      <div class="col-md-4">
+          <div class="card text-white" style="background: linear-gradient(135deg, #1A3B5D, #27496D); border: 2px solid #ffffff">
+              <div class="card-body">
+                  <h5 class="card-title">Total Policies</h5>
+                  <p class="card-text fs-2">245</p>
+              </div>
+          </div>
+      </div>
+      <div class="col-md-4">
+          <div class="card text-white "style="background: linear-gradient(135deg, #1A3B5D, #27496D); border: 2px solid #ffffff">
+              <div class="card-body">
+                  <h5 class="card-title">Active Campaigns</h5>
+                  <p class="card-text fs-2">12</p>
+              </div>
+          </div>
+      </div>
+      <div class="col-md-4">
+          <div class="card text-white" style="background: linear-gradient(135deg, #1A3B5D, #27496D); border: 2px solid #ffffff">
+              <div class="card-body">
+                  <h5 class="card-title">Pending Leads</h5>
+                  <p class="card-text fs-2">34</p>
+              </div>
+          </div>
+      </div>
+  </div>
+
+  <!-- Insurance Company Information -->
+  <div class="row mb-4 g-3">
+      <div class="col-md-4">
+          <div class="card h-100" style="background: linear-gradient(135deg, #1A3B5D, #27496D); border: 2px solid #ffffff">
+              <img src="https://www.teamais.net/wp-content/uploads/2024/08/3051f8fcd2a6ea6334baa98fc426a58d.webp" class="card-img-top" alt="Company Mission" style="width: 100%; height: 200px; object-fit: cover;">
+              <div class="card-body">
+                  <h5 class="card-title text-white">Our Mission</h5>
+                  <p class="card-text text-white" style="height: 100px;">To provide comprehensive insurance solutions that protect our clients' assets and peace of mind.</p>
+              </div>
+          </div>
+      </div>
+      <div class="col-md-4">
+          <div class="card h-100" style="background: linear-gradient(135deg, #1A3B5D, #27496D); border: 2px solid #ffffff">
+              <img src="https://www.leadsquared.com/wp-content/uploads/2022/01/Deliver-better-customer-experience-in-insurance.png" class="card-img-top" alt="Company Vision" style="width: 100%; height: 200px; object-fit: cover;">
+              <div class="card-body">
+                  <h5 class="card-title text-white">Our Vision</h5>
+                  <p class="card-text text-white" style="height: 100px;">To be the leading insurance provider, renowned for our innovative products and exceptional customer.</p>
+              </div>
+          </div>
+      </div>
+      <div class="col-md-4">
+          <div class="card h-100" style="background: linear-gradient(135deg, #1A3B5D, #27496D); border: 2px solid #ffffff">
+              <img src="https://www.achievers.com/wp-content/uploads/2020/08/Achievers-Company-Values-Building-Blocks.jpg" class="card-img-top" alt="Company Values" style="width: 100%; height: 200px; object-fit: cover;">
+              <div class="card-body">
+                  <h5 class="card-title text-white">Our Values</h5>
+                  <p class="card-text text-white" style="height: 100px;">Integrity, customer focus, innovation, and teamwork are at the core of everything we do.</p>
+              </div>
+          </div>
+      </div>
+  </div>
+
+  <!-- Recent Activities -->
+  <div class="card mb-4" style="color: white;">
+      <div class="card-header bg-secondary text-white">
+          Recent Activities
+      </div>
+      <div class="card-body">
+          <ul class="list-group">
+              <li class="list-group-item">Followed up with Lead #12345</li>
+              <li class="list-group-item">Closed Policy #9876</li>
+              <li class="list-group-item">Launched Campaign "Health Insurance Promo"</li>
+              <li class="list-group-item">Updated contact details for Client #54321</li>
+          </ul>
+      </div>
+  </div>
+
+</div>
+
+
+
+    <style>
+        canvas {
+            border: 2px solid #ffffff; /* Adds a black border */
+            border-radius: 8px;     /* Optional: Rounds the edges of the border */
+            padding: 10px;          /* Optional: Adds space around the chart inside the border */
+        }
+    </style>  
+
+    <script>
+        // Chart 1: Performance Overview
+        const ctx1 = document.getElementById('performanceChart1').getContext('2d');
+        const performanceChart1 = new Chart(ctx1, {
+            type: 'line',
+            data: {
+                labels: ['January', 'February', 'March', 'April', 'May'],
+                datasets: [{
+                    label: 'Leads Generated',
+                    data: [10, 25, 30, 40, 50],
+                    backgroundColor: 'rgba(54, 162, 235, 0.2)',
+                    borderColor: 'rgba(54, 162, 235, 1)',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        display: true
+                    }
+                }
+            }
+        });
+
+        // Chart 2: Campaign Success Rate
+        const ctx2 = document.getElementById('performanceChart2').getContext('2d');
+        const performanceChart2 = new Chart(ctx2, {
+            type: 'bar',
+            data: {
+                labels: ['January', 'February', 'March', 'April', 'May'],
+                datasets: [{
+                    label: 'Success Rate (%)',
+                    data: [70, 75, 80, 85, 90],
+                    backgroundColor: 'rgba(75, 192, 192, 0.2)',
+                    borderColor: 'rgba(75, 192, 192, 1)',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        display: true
+                    }
+                }
+            }
+        });
+    </script>
+
+</div>
+{% endblock %}
