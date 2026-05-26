@@ -3,271 +3,494 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>InsuranceCo</title>
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+    <title>ShieldLife Insurance</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     <style>
+        :root {
+            --navy:    #0B1E3F;
+            --blue:    #1756C8;
+            --sky:     #3B82F6;
+            --accent:  #F59E0B;
+            --mint:    #10B981;
+            --rose:    #F43F5E;
+            --surface: #F7F9FC;
+            --card:    #FFFFFF;
+            --border:  #E2E8F4;
+            --text:    #1E2740;
+            --muted:   #64748B;
+            --radius:  14px;
+            --shadow:  0 4px 24px rgba(23,86,200,0.10);
+        }
+
         *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
+        html { scroll-behavior: smooth; }
+
         body {
-            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-            background: #f5f7fa;
-            color: #1a1a2e;
-            margin-top: 64px;
+            font-family: 'DM Sans', sans-serif;
+            background: var(--surface);
+            color: var(--text);
+            margin-top: 70px;
             overflow-x: hidden;
         }
 
-        /* ── Navbar ── */
-        .navbar {
+        /* ── Noise overlay ── */
+        body::before {
+            content: '';
             position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            z-index: 1000;
-            background: #fff;
-            border-bottom: 1px solid #e8ecf0;
-            height: 64px;
-            display: flex;
-            align-items: center;
+            inset: 0;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+            pointer-events: none;
+            z-index: 0;
         }
 
+        /* ══ NAVBAR ══ */
+        .navbar {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            z-index: 900;
+            height: 70px;
+            background: rgba(255,255,255,0.92);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--border);
+            transition: box-shadow 0.3s;
+        }
+
+        .navbar.scrolled { box-shadow: 0 2px 20px rgba(11,30,63,0.12); }
+
         .navbar-inner {
-            width: 100%;
-            max-width: 1280px;
+            max-width: 1440px;
             margin: 0 auto;
-            padding: 0 24px;
+            padding: 0 40px;
+            height: 100%;
             display: flex;
             align-items: center;
             justify-content: space-between;
         }
 
         .navbar-brand {
-            font-size: 1.4rem;
-            font-weight: 700;
-            color: #185FA5;
+            display: flex;
+            align-items: center;
+            gap: 10px;
             text-decoration: none;
+        }
+
+        .brand-icon {
+            width: 36px; height: 36px;
+            background: var(--blue);
+            border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 16px;
+            color: #fff;
+            flex-shrink: 0;
+        }
+
+        .brand-name {
+            font-family: 'Syne', sans-serif;
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: var(--navy);
             letter-spacing: -0.5px;
         }
 
-        .navbar-brand span { color: #1a1a2e; }
+        .brand-name span { color: var(--blue); }
 
-        .navbar-links {
+        .navbar-center {
             display: flex;
             align-items: center;
-            gap: 8px;
-            list-style: none;
+            gap: 2px;
         }
 
-        .navbar-links a {
+        .nav-link {
             text-decoration: none;
-            color: #555;
-            font-size: 0.9rem;
+            color: var(--muted);
+            font-size: 0.875rem;
             font-weight: 500;
-            padding: 8px 14px;
+            padding: 8px 16px;
             border-radius: 8px;
             transition: background 0.2s, color 0.2s;
+            position: relative;
         }
 
-        .navbar-links a:hover { background: #f0f4ff; color: #185FA5; }
-
-        .navbar-links .btn-signin {
-            background: #185FA5;
-            color: #fff !important;
-            padding: 8px 20px;
-            border-radius: 8px;
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: 4px; left: 50%; transform: translateX(-50%);
+            width: 0; height: 2px;
+            background: var(--blue);
+            border-radius: 2px;
+            transition: width 0.25s;
         }
 
-        .navbar-links .btn-signin:hover { background: #0C447C !important; }
+        .nav-link:hover { color: var(--blue); }
+        .nav-link:hover::after { width: calc(100% - 32px); }
+
+        .navbar-right { display: flex; align-items: center; gap: 10px; }
+
+        .btn-ghost {
+            text-decoration: none;
+            color: var(--text);
+            font-size: 0.875rem;
+            font-weight: 600;
+            padding: 9px 20px;
+            border-radius: 9px;
+            border: 1.5px solid var(--border);
+            transition: border-color 0.2s, background 0.2s;
+        }
+        .btn-ghost:hover { border-color: var(--blue); background: #EEF3FD; }
+
+        .btn-cta {
+            text-decoration: none;
+            color: #fff;
+            font-size: 0.875rem;
+            font-weight: 600;
+            padding: 9px 22px;
+            border-radius: 9px;
+            background: var(--blue);
+            border: 1.5px solid var(--blue);
+            transition: background 0.2s, transform 0.15s;
+        }
+        .btn-cta:hover { background: #0C44A8; transform: translateY(-1px); }
 
         /* Hamburger */
         .nav-toggle {
             display: none;
-            background: none;
-            border: none;
-            cursor: pointer;
-            flex-direction: column;
-            gap: 5px;
-            padding: 4px;
+            background: none; border: none; cursor: pointer;
+            flex-direction: column; gap: 5px; padding: 6px;
+        }
+        .nav-toggle span {
+            display: block; width: 22px; height: 2px;
+            background: var(--navy); border-radius: 2px;
+            transition: all 0.3s;
+        }
+        .nav-toggle.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+        .nav-toggle.open span:nth-child(2) { opacity: 0; }
+        .nav-toggle.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+        @media (max-width: 900px) {
+            .nav-toggle { display: flex; }
+            .navbar-center, .navbar-right {
+                display: none;
+                position: absolute;
+                top: 70px; left: 0; right: 0;
+                background: #fff;
+                flex-direction: column;
+                padding: 20px 28px;
+                border-bottom: 1px solid var(--border);
+                gap: 8px;
+                z-index: 900;
+                box-shadow: 0 8px 32px rgba(0,0,0,0.08);
+            }
+            .navbar-center.open, .navbar-right.open { display: flex; }
+            .navbar-right { top: auto; }
+            .nav-link { width: 100%; }
+            .btn-ghost, .btn-cta { width: 100%; text-align: center; justify-content: center; }
         }
 
-        .nav-toggle span {
-            display: block;
-            width: 24px;
-            height: 2px;
-            background: #1a1a2e;
-            border-radius: 2px;
-            transition: all 0.3s;
+        /* ── Page container ── */
+        .main-container {
+            max-width: 1440px;
+            margin: 0 auto;
+            padding: 0 40px;
         }
 
         @media (max-width: 768px) {
-            .nav-toggle { display: flex; }
-            .navbar-links {
-                display: none;
-                position: absolute;
-                top: 64px;
-                left: 0;
-                width: 100%;
-                background: #fff;
-                flex-direction: column;
-                padding: 16px 24px;
-                border-bottom: 1px solid #e8ecf0;
-                gap: 4px;
-            }
-            .navbar-links.open { display: flex; }
-            .navbar-links a { width: 100%; }
+            .main-container { padding: 0 20px; }
+            .navbar-inner { padding: 0 20px; }
         }
 
-        /* ── Main container ── */
-        .main-container {
-            width: 100%;
-            max-width: 1280px;
-            margin: 0 auto;
-            padding: 0 24px;
+        /* ── Scroll progress bar ── */
+        #progress-bar {
+            position: fixed;
+            top: 70px; left: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--blue), var(--accent));
+            width: 0%;
+            z-index: 901;
+            transition: width 0.1s;
         }
 
-        /* ── Footer ── */
+        /* ══ FOOTER ══ */
         footer {
-            background: #1a1a2e;
-            color: #ccc;
-            padding: 56px 0 24px;
-            margin-top: 80px;
+            background: var(--navy);
+            color: #94A3B8;
+            padding: 80px 0 32px;
+            margin-top: 100px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        footer::before {
+            content: '';
+            position: absolute;
+            top: -120px; right: -120px;
+            width: 400px; height: 400px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(59,130,246,0.12) 0%, transparent 70%);
+            pointer-events: none;
         }
 
         .footer-inner {
-            width: 100%;
-            max-width: 1280px;
+            max-width: 1440px;
             margin: 0 auto;
-            padding: 0 24px;
+            padding: 0 40px;
         }
 
-        .footer-grid {
+        .footer-top {
             display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 40px;
-            margin-bottom: 40px;
+            grid-template-columns: 1.8fr 1fr 1fr 1fr;
+            gap: 48px;
+            margin-bottom: 64px;
         }
 
-        .footer-col h5 {
-            color: #fff;
-            font-size: 0.95rem;
-            font-weight: 600;
-            margin-bottom: 16px;
-        }
-
-        .footer-col p, .footer-col a {
-            font-size: 0.875rem;
-            color: #aab;
-            line-height: 1.8;
-            text-decoration: none;
-            display: block;
-        }
-
-        .footer-col a:hover { color: #fff; }
+        .footer-brand .brand-icon { margin-bottom: 16px; background: var(--sky); }
+        .footer-brand .brand-name { color: #fff; font-size: 1.3rem; display: block; margin-bottom: 12px; }
+        .footer-brand p { font-size: 0.875rem; color: #7F8EA0; line-height: 1.8; max-width: 280px; }
 
         .footer-social {
             display: flex;
-            gap: 12px;
-            margin-top: 4px;
+            gap: 10px;
+            margin-top: 24px;
         }
 
-        .footer-social a {
+        .social-icon {
+            width: 36px; height: 36px;
+            border-radius: 9px;
+            background: rgba(255,255,255,0.07);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 14px;
+            color: #94A3B8;
+            text-decoration: none;
+            transition: background 0.2s, color 0.2s, transform 0.2s;
+        }
+        .social-icon:hover { background: var(--blue); color: #fff; transform: translateY(-2px); }
+
+        .footer-col h5 {
+            font-family: 'Syne', sans-serif;
+            font-weight: 700;
+            font-size: 0.9rem;
+            color: #fff;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            margin-bottom: 20px;
+        }
+
+        .footer-col a {
+            display: block;
+            font-size: 0.875rem;
+            color: #7F8EA0;
+            text-decoration: none;
+            line-height: 1;
+            margin-bottom: 13px;
+            transition: color 0.2s, transform 0.2s;
+            transform-origin: left;
+        }
+        .footer-col a:hover { color: #fff; transform: translateX(4px); }
+
+        .footer-badge {
             display: inline-flex;
             align-items: center;
-            justify-content: center;
-            width: 36px;
-            height: 36px;
-            border-radius: 8px;
-            background: rgba(255,255,255,0.08);
-            color: #ccc;
-            font-size: 0.9rem;
-            transition: background 0.2s, color 0.2s;
+            gap: 6px;
+            background: rgba(16,185,129,0.15);
+            color: var(--mint);
+            font-size: 11px;
+            font-weight: 600;
+            padding: 5px 10px;
+            border-radius: 20px;
+            margin-bottom: 10px;
         }
-
-        .footer-social a:hover { background: #185FA5; color: #fff; }
 
         .footer-bottom {
             border-top: 1px solid rgba(255,255,255,0.08);
-            padding-top: 24px;
-            text-align: center;
-            font-size: 0.8rem;
-            color: #778;
+            padding-top: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
         }
 
-        @media (max-width: 992px) {
-            .footer-grid { grid-template-columns: repeat(2, 1fr); }
+        .footer-bottom p { font-size: 0.8rem; color: #4B5563; }
+        .footer-bottom-links { display: flex; gap: 20px; }
+        .footer-bottom-links a { font-size: 0.8rem; color: #4B5563; text-decoration: none; transition: color 0.2s; }
+        .footer-bottom-links a:hover { color: #94A3B8; }
+
+        /* trust strip */
+        .footer-trust {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.07);
+            border-radius: 12px;
+            padding: 18px 28px;
+            margin-bottom: 56px;
+            flex-wrap: wrap;
         }
 
-        @media (max-width: 576px) {
-            .footer-grid { grid-template-columns: 1fr; gap: 28px; }
+        .trust-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.82rem;
+            color: #94A3B8;
         }
+
+        .trust-item i { color: var(--accent); font-size: 15px; }
+
+        @media (max-width: 1024px) {
+            .footer-top { grid-template-columns: 1fr 1fr; }
+        }
+        @media (max-width: 640px) {
+            .footer-top { grid-template-columns: 1fr; gap: 32px; }
+            .footer-inner { padding: 0 20px; }
+        }
+
+        /* ── Animate on scroll ── */
+        .reveal {
+            opacity: 0;
+            transform: translateY(28px);
+            transition: opacity 0.65s cubic-bezier(0.16,1,0.3,1), transform 0.65s cubic-bezier(0.16,1,0.3,1);
+        }
+        .reveal.visible { opacity: 1; transform: none; }
+        .reveal-delay-1 { transition-delay: 0.1s; }
+        .reveal-delay-2 { transition-delay: 0.2s; }
+        .reveal-delay-3 { transition-delay: 0.3s; }
+        .reveal-delay-4 { transition-delay: 0.4s; }
     </style>
 </head>
 <body>
 
+    <div id="progress-bar"></div>
+
     <!-- Navbar -->
-    <nav class="navbar">
+    <nav class="navbar" id="navbar">
         <div class="navbar-inner">
-            <a class="navbar-brand" href="{% url 'home' %}">Insurance<span>Co</span></a>
-            <button class="nav-toggle" id="navToggle" aria-label="Toggle menu">
+            <a class="navbar-brand" href="#">
+                <div class="brand-icon">🛡️</div>
+                <span class="brand-name">Shield<span>Life</span></span>
+            </a>
+
+            <div class="navbar-center" id="navCenter">
+                <a href="#services" class="nav-link">Services</a>
+                <a href="#how" class="nav-link">How it works</a>
+                <a href="#claims" class="nav-link">Claims</a>
+                <a href="#about" class="nav-link">About</a>
+                <a href="#contact" class="nav-link">Contact</a>
+            </div>
+
+            <div class="navbar-right" id="navRight">
+                <a href="{% url 'login' %}" class="btn-ghost">Sign in</a>
+                <a href="#" class="btn-cta">Get a Quote</a>
+            </div>
+
+            <button class="nav-toggle" id="navToggle" aria-label="Menu">
                 <span></span><span></span><span></span>
             </button>
-            <ul class="navbar-links" id="navLinks">
-                <li><a href="#">Services</a></li>
-                <li><a href="#">About</a></li>
-                <li><a href="#">Claims</a></li>
-                <li><a href="#">Contact</a></li>
-                <li><a href="{% url 'login' %}" class="btn-signin">Sign In</a></li>
-            </ul>
         </div>
     </nav>
 
-    <!-- Page content -->
     <div class="main-container">
-        {% block content %}
-        {% endblock %}
+        {% block content %}{% endblock %}
     </div>
 
     <!-- Footer -->
     <footer>
         <div class="footer-inner">
-            <div class="footer-grid">
-                <div class="footer-col">
-                    <h5>InsuranceCo</h5>
-                    <p>We are a leading insurance company offering a wide range of policies designed to protect what matters most to you.</p>
+
+            <div class="footer-trust">
+                <div class="trust-item"><i class="fas fa-award"></i> AM Best A+ Rated</div>
+                <div class="trust-item"><i class="fas fa-shield-halved"></i> Licensed in all 50 states</div>
+                <div class="trust-item"><i class="fas fa-lock"></i> 256-bit SSL Encrypted</div>
+                <div class="trust-item"><i class="fas fa-headset"></i> 24/7 Claims support</div>
+                <div class="trust-item"><i class="fas fa-star"></i> 4.9/5 Customer rating</div>
+            </div>
+
+            <div class="footer-top">
+                <div class="footer-brand">
+                    <div class="brand-icon" style="display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:10px;font-size:18px;">🛡️</div>
+                    <span class="brand-name">ShieldLife</span>
+                    <p>Protection built around people. We've been helping families, drivers, and homeowners stay covered since 2005 — with no hidden fees, ever.</p>
+                    <div class="footer-social">
+                        <a href="#" class="social-icon"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#" class="social-icon"><i class="fab fa-twitter"></i></a>
+                        <a href="#" class="social-icon"><i class="fab fa-linkedin-in"></i></a>
+                        <a href="#" class="social-icon"><i class="fab fa-instagram"></i></a>
+                        <a href="#" class="social-icon"><i class="fab fa-youtube"></i></a>
+                    </div>
                 </div>
+
                 <div class="footer-col">
-                    <h5>Our Services</h5>
+                    <h5>Products</h5>
                     <a href="#">Life Insurance</a>
                     <a href="#">Health Insurance</a>
                     <a href="#">Auto Insurance</a>
                     <a href="#">Home Insurance</a>
+                    <a href="#">Business Insurance</a>
+                    <a href="#">Travel Insurance</a>
                 </div>
+
                 <div class="footer-col">
-                    <h5>Contact Us</h5>
-                    <a href="mailto:info@insuranceco.com">info@insuranceco.com</a>
-                    <a href="tel:+18001234567">+1 800-123-4567</a>
-                    <a href="#">123 Insurance Street, City</a>
+                    <h5>Company</h5>
+                    <a href="#">About us</a>
+                    <a href="#">Careers <span style="background:var(--mint);color:#fff;font-size:9px;padding:2px 6px;border-radius:4px;margin-left:4px;">We're hiring</span></a>
+                    <a href="#">Press & Media</a>
+                    <a href="#">Partners</a>
+                    <a href="#">Blog</a>
+                    <a href="#">Contact</a>
                 </div>
+
                 <div class="footer-col">
-                    <h5>Follow Us</h5>
-                    <div class="footer-social">
-                        <a href="#"><i class="fab fa-facebook-f"></i></a>
-                        <a href="#"><i class="fab fa-twitter"></i></a>
-                        <a href="#"><i class="fab fa-linkedin-in"></i></a>
-                        <a href="#"><i class="fab fa-instagram"></i></a>
-                    </div>
+                    <h5>Contact</h5>
+                    <div class="footer-badge"><i class="fas fa-circle" style="font-size:7px;"></i> Live now</div>
+                    <a href="tel:+18001234567"><i class="fas fa-phone" style="width:14px;"></i> +1 800-123-4567</a>
+                    <a href="mailto:support@shieldlife.com"><i class="fas fa-envelope" style="width:14px;"></i> support@shieldlife.com</a>
+                    <a href="#"><i class="fas fa-comment-dots" style="width:14px;"></i> Live chat</a>
+                    <a href="#"><i class="fas fa-map-marker-alt" style="width:14px;"></i> 123 Shield St, New York</a>
                 </div>
             </div>
+
             <div class="footer-bottom">
-                <p>&copy; 2024 InsuranceCo. All Rights Reserved.</p>
+                <p>© 2025 ShieldLife Insurance Inc. All rights reserved.</p>
+                <div class="footer-bottom-links">
+                    <a href="#">Privacy Policy</a>
+                    <a href="#">Terms of Service</a>
+                    <a href="#">Cookie Settings</a>
+                    <a href="#">Accessibility</a>
+                </div>
             </div>
         </div>
     </footer>
 
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/js/all.min.js"></script>
     <script>
+        // Navbar scroll effect
+        const navbar = document.getElementById('navbar');
+        const progressBar = document.getElementById('progress-bar');
+        window.addEventListener('scroll', () => {
+            navbar.classList.toggle('scrolled', window.scrollY > 20);
+            const pct = (window.scrollY / (document.body.scrollHeight - window.innerHeight)) * 100;
+            progressBar.style.width = pct + '%';
+        });
+
+        // Mobile menu
         const toggle = document.getElementById('navToggle');
-        const links  = document.getElementById('navLinks');
-        toggle.addEventListener('click', () => links.classList.toggle('open'));
+        const center = document.getElementById('navCenter');
+        const right  = document.getElementById('navRight');
+        toggle.addEventListener('click', () => {
+            toggle.classList.toggle('open');
+            center.classList.toggle('open');
+            right.classList.toggle('open');
+        });
+
+        // Reveal on scroll
+        const revealEls = document.querySelectorAll('.reveal');
+        const io = new IntersectionObserver((entries) => {
+            entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); } });
+        }, { threshold: 0.12 });
+        revealEls.forEach(el => io.observe(el));
     </script>
 </body>
 </html>
